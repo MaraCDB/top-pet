@@ -1,6 +1,6 @@
 # Prompt per Top Pop Ville
 
-Da incollare in Claude Code, aperto nella cartella `top-pop`, dopo la chiusura della F1. La cartella `top-pet` deve stare accanto.
+Da incollare in Claude Code, aperto nella cartella `top-pop`, dopo la chiusura della F2. La cartella `top-pet` deve stare accanto.
 
 ```
 Dobbiamo integrare Top-Pet, il minigioco dei pet, in Top Pop Ville. È nel repository accanto,
@@ -9,7 +9,7 @@ Dobbiamo integrare Top-Pet, il minigioco dei pet, in Top Pop Ville. È nel repos
 PRIMA DI TUTTO
 Leggi CLAUDE.md, docs/game-notes.md, docs/content/world-ideas.md (sezione pet), il design doc,
 il piano e, su Archivist (progetto top-pop), le voci home-and-pets e top-pop-ville-overview.
-Se la F1 non è chiusa, fermati e dimmelo.
+Se la F2 non è chiusa, fermati e dimmelo.
 In questa sessione scrivi solo documenti e piano: nessun codice prima del sì di Mara.
 
 DECISIONI GIÀ PRESE, da non richiedere
