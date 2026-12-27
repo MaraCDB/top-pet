@@ -28,6 +28,7 @@ html:not(.incorporato) body:not(.console) #app{height:min(calc(100vh - 76px),860
 .ab{display:flex;gap:10px;transform:rotate(-24deg)}.ab button{width:52px;height:52px;border-radius:50%;font:400 22px "Bagel Fat One",sans-serif;color:#fff}.ab .a{background:#c9321f;box-shadow:0 5px 0 #8d1f11}.ab .b{background:#0f7a77;box-shadow:0 5px 0 #084f4d}.ab button:active{transform:translateY(4px);box-shadow:none}
 .griglia{display:flex;gap:9px;transform:rotate(-24deg)}.griglia i{width:8px;height:46px;border-radius:4px;background:var(--grape-dark)}
 .scelta #cambia{position:fixed;top:12px;right:16px;display:flex;gap:6px;z-index:5}#cambia button{display:flex;align-items:center;gap:8px;background:#ffdf85;border-radius:12px;padding:8px 14px;font-size:15px;min-height:44px}#cambia svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#cambia [aria-pressed=true]{background:var(--ink);color:#fff}
+#lab{position:fixed;top:12px;left:16px;z-index:5;min-height:44px;padding:12px 16px;font:600 15px/1.2 Lexend,sans-serif;color:inherit;text-decoration:none;touch-action:manipulation}#home>#lab{position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px))}
 /* dove si trova la croce */
 .fuoco{outline:4px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 8px var(--ink)!important}
 .tiles .fuoco,.wear .fuoco{outline-color:var(--ink)!important;outline-offset:-4px;box-shadow:none!important}
@@ -46,6 +47,7 @@ button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-act
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><script src="incorporato.js"></script></head><body>
 <script>if(/^#(console|incorporato)$/.test(location.hash)&&innerWidth>innerHeight)document.body.className="console"</script>
+<a class="btn" id="lab" href="https://lab.maramelchiori.it/" hidden>Torna al Lab</a>
 <div id="cambia" role="group" aria-label="Cornice"><button data-c="telefono"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Telefono</button><button data-c="console"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6.5 10v4M4.5 12h4M17.5 11v.1M15.5 13.5v.1"/></svg>Console</button></div>
 <div class="telefono"><div class="lato"><div class="pad"><button class="su" data-k="ArrowUp" tabindex="-1" aria-label="Su"></button><button class="sx" data-k="ArrowLeft" tabindex="-1" aria-label="Sinistra"></button><button class="dx" data-k="ArrowRight" tabindex="-1" aria-label="Destra"></button><button class="giu" data-k="ArrowDown" tabindex="-1" aria-label="Giù"></button><i></i></div></div><div id="app">
 
@@ -80,7 +82,7 @@ button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-act
 #home>#bCasa{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top,0px));z-index:3;min-height:46px;padding:6px 16px 6px 10px;font-size:16px;gap:4px}
 .incorporato .hill .info,.vuoto #pets,.vuoto .ctl{display:none}.vuoto .hill{padding-bottom:30%}.vuoto .top p{font-size:19px;font-weight:600}
 .incorporato #pets{grid-template-columns:repeat(var(--n),minmax(0,196px));justify-content:center}
-@container app (orientation:portrait) and (max-width:899px){.incorporato #home{padding-top:66px}.incorporato #pets{grid-template-columns:repeat(var(--m),minmax(0,180px))}}
+@container app (orientation:portrait) and (max-width:899px){.incorporato #home,#home:has(>#lab){padding-top:66px}.incorporato #pets{grid-template-columns:repeat(var(--m),minmax(0,180px))}}
 .riduci *,.riduci *::before,.riduci *::after{animation:none!important;transition:none!important}
 </style>
 <button class="btn" id="bCasa" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>A casa</button>

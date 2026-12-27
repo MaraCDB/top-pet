@@ -5,6 +5,7 @@ let scelta='telefono';try{scelta=localStorage.getItem('toppet.cornice')||scelta;
 function cornice(){if(DENTRO)return;const c=LARGO.matches&&scelta==='console';B.classList.toggle('scelta',LARGO.matches);B.classList.toggle('console',c);B.classList.toggle('cornice',c);for(const b of $('cambia').children)b.ariaPressed=String(b.dataset.c===(c?'console':'telefono'));}
 for(const b of $('cambia').children)b.onclick=()=>{scelta=b.dataset.c;try{localStorage.setItem('toppet.cornice',scelta);}catch{}cornice();b.blur();};
 LARGO.onchange=cornice;cornice();
+if(!DENTRO){const FUORI=matchMedia('(min-width:760px) and (min-height:560px) and (hover:hover) and (pointer:fine)'),posto=()=>(FUORI.matches?B:$('home')).prepend($('lab'));FUORI.onchange=posto;posto();$('lab').hidden=false;}
 /* dentro un altro gioco: disposizione orizzontale o verticale secondo la forma del riquadro */
 if(DENTRO){const forma=()=>B.classList.toggle('console',innerWidth>innerHeight);addEventListener('resize',forma);forma();}
 
