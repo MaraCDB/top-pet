@@ -6,6 +6,9 @@ function cornice(){if(DENTRO)return;const c=LARGO.matches&&scelta==='console';B.
 for(const b of $('cambia').children)b.onclick=()=>{scelta=b.dataset.c;try{localStorage.setItem('toppet.cornice',scelta);}catch{}cornice();b.blur();};
 LARGO.onchange=cornice;cornice();
 if(!DENTRO){const FUORI=matchMedia('(min-width:760px) and (min-height:560px) and (hover:hover) and (pointer:fine)'),posto=()=>(FUORI.matches?B:$('home')).prepend($('lab'));FUORI.onchange=posto;posto();$('lab').hidden=false;}
+if(!DENTRO&&document.fullscreenEnabled&&!matchMedia('(hover:hover) and (pointer:fine),(display-mode:fullscreen),(display-mode:standalone)').matches){const button=$('fullscreen');button.hidden=false;
+  button.onclick=()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'})).catch(()=>{});
+  document.addEventListener('fullscreenchange',()=>{button.ariaPressed=String(!!document.fullscreenElement);});}
 /* dentro un altro gioco: disposizione orizzontale o verticale secondo la forma del riquadro */
 if(DENTRO){const forma=()=>B.classList.toggle('console',innerWidth>innerHeight);addEventListener('resize',forma);forma();}
 

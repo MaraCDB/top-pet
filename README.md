@@ -1,6 +1,6 @@
 # Top-Pet
 
-Il giochino tascabile di Top Pop Ville: un animaletto virtuale da accudire, per bambini dai 7 anni che sanno leggere.
+Scegli, coccola e gioca! Un animaletto virtuale da accudire, per bambini dai 7 anni che sanno leggere.
 
 Indirizzo: https://lab.maramelchiori.it/top-pet/
 

@@ -4,12 +4,12 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,rnd=(
 let ids=Object.keys(KINDS);const NUM=['zero','uno','due','tre','quattro','cinque'];
 const FOOD={carota:['una carota','carote'],mela:['una mela','mele'],pesce:['un pesciolino','pesciolini'],biscotto:['un biscotto','biscotti'],banana:['una banana','banane'],fragola:['una fragola','fragole']};
 /* vestiti: nome, etichetta, cuori necessari (M.stars), dove si mette */
-const WEAR=[['fiocco','Fiocco',0,'testa'],['cappellino','Festa',3,'testa'],['paglia','Da sole',6,'testa'],['antApe','Ape',8,'testa'],['fascia','Fascia',11,'testa'],['antFarfalla','Farfalla',14,'testa'],['corna','Renna',18,'testa'],['alberelli','Alberelli',22,'testa'],['antAlieno','Alieno',27,'testa'],['corona','Corona',32,'testa'],['tocco','Diploma',40,'testa'],
- ['occhiali','Tondi',2,'occhi'],['scuri','Da sole',6,'occhi'],['cuori','Cuori',20,'occhi'],
- ['sciarpa','Sciarpa',4,'corpo'],['magApe','Ape',8,'corpo'],['canotta','Basket',11,'corpo'],['ali','Farfalla',14,'corpo'],['mantello','Mantello',16,'corpo'],['maglione','Maglione',18,'corpo'],['abete','Abete',22,'corpo'],['tuta','Alieno',27,'corpo']];
+const WEAR=[['fiocco','Fiocco',0,'testa'],['cappellino','Festa',10,'testa'],['paglia','Da sole',20,'testa'],['antApe','Ape',25,'testa'],['fascia','Fascia',32,'testa'],['antFarfalla','Farfalla',39,'testa'],['corna','Renna',54,'testa'],['alberelli','Alberelli',70,'testa'],['antAlieno','Alieno',80,'testa'],['corona','Corona',90,'testa'],['tocco','Diploma',100,'testa'],
+ ['occhiali','Tondi',5,'occhi'],['scuri','Da sole',20,'occhi'],['cuori','Cuori',62,'occhi'],
+ ['sciarpa','Sciarpa',15,'corpo'],['magApe','Ape',25,'corpo'],['canotta','Basket',32,'corpo'],['ali','Farfalla',39,'corpo'],['mantello','Mantello',46,'corpo'],['maglione','Maglione',54,'corpo'],['abete','Abete',70,'corpo'],['tuta','Alieno',80,'corpo']];
 /* travestimenti coordinati: si mettono con un tocco */
-const COMPLETI=[['Vacanza',6,{testa:'paglia',occhi:'scuri'}],['Ape',8,{testa:'antApe',corpo:'magApe'}],['Basket',11,{testa:'fascia',corpo:'canotta'}],['Farfalla',14,{testa:'antFarfalla',corpo:'ali'}],['Renna',18,{testa:'corna',corpo:'maglione'}],['Albero di Natale',22,{testa:'alberelli',corpo:'abete'}],['Alieno',27,{testa:'antAlieno',corpo:'tuta'}]];
-const GROW=[0,8,20],SIZE=[.8,.92,1.04],NEEDS=[['fame','pappa'],['pulito','bagno'],['sonno','nanna'],['gioia','sorriso']];
+const COMPLETI=[['Vacanza',20,{testa:'paglia',occhi:'scuri'}],['Ape',25,{testa:'antApe',corpo:'magApe'}],['Basket',32,{testa:'fascia',corpo:'canotta'}],['Farfalla',39,{testa:'antFarfalla',corpo:'ali'}],['Renna',54,{testa:'corna',corpo:'maglione'}],['Albero di Natale',70,{testa:'alberelli',corpo:'abete'}],['Alieno',80,{testa:'antAlieno',corpo:'tuta'}]];
+const GROW=[0,30,65],SIZE=[.8,.92,1.04],NEEDS=[['fame','pappa'],['pulito','bagno'],['sonno','nanna'],['gioia','sorriso']];
 
 /* ---------- memoria: un cucciolo per specie ---------- */
 const KEY='toppet.v1';let S={};if(!Incorporato.attivo)try{S=JSON.parse(localStorage.getItem(KEY));}catch{}
