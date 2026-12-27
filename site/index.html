@@ -82,7 +82,8 @@ button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-act
 #home>#bCasa{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top,0px));z-index:3;min-height:46px;padding:6px 16px 6px 10px;font-size:16px;gap:4px}
 .incorporato .hill .info,.vuoto #pets,.vuoto .ctl{display:none}.vuoto .hill{padding-bottom:30%}.vuoto .top p{font-size:19px;font-weight:600}
 .incorporato #pets{grid-template-columns:repeat(var(--n),minmax(0,196px));justify-content:center}
-@container app (orientation:portrait) and (max-width:899px){.incorporato #home,#home:has(>#lab){padding-top:66px}.incorporato #pets{grid-template-columns:repeat(var(--m),minmax(0,180px))}}
+@container app (orientation:portrait) and (max-width:899px){.incorporato #home{padding-top:66px}.incorporato #pets{grid-template-columns:repeat(var(--m),minmax(0,180px))}}
+@container app (orientation:portrait) and (max-width:680px){#home:has(>#lab){padding-top:66px}}
 .riduci *,.riduci *::before,.riduci *::after{animation:none!important;transition:none!important}
 </style>
 <button class="btn" id="bCasa" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>A casa</button>
