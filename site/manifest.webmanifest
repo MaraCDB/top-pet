@@ -1,0 +1,19 @@
+{
+  "name": "Top-Pet",
+  "short_name": "Top-Pet",
+  "description": "Il giochino tascabile di Top Pop Ville: scegli un animaletto, prenditene cura e gioca con lui.",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#7ccf4f",
+  "theme_color": "#7ccf4f",
+  "categories": ["games", "kids"],
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone/icona-maschera-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

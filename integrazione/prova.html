@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: Top-Pet dentro Top Pop Ville</title>
+<style>
+body{margin:0;min-height:100vh;background:#ffc629;color:#23264d;font:16px/1.45 system-ui,sans-serif;display:grid;justify-items:center;align-content:start;gap:16px;padding:16px;box-sizing:border-box}
+h1{margin:0;font-size:22px}button,label{font:inherit}button{border:0;border-radius:12px;padding:10px 16px;background:#23264d;color:#fff;cursor:pointer}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}
+.dev{display:grid;grid-template-columns:150px auto 150px;align-items:center;justify-items:center;padding:30px 8px 38px;border-radius:50px 50px 86px 86px;background:#6a48b8}
+.scr{position:relative;width:800px;height:500px;border-radius:18px;overflow:hidden;background:#d9f0f6;box-shadow:0 0 0 14px #2c2350;display:grid;place-items:center;text-align:center}
+.scr.tel{width:380px;height:760px}.casa{display:grid;gap:12px;justify-items:center;padding:20px}
+.pad{display:grid;grid-template-columns:repeat(3,38px);gap:0}.pad button{width:38px;height:38px;padding:0;border-radius:6px;background:#2c2350}.ab{display:flex;gap:10px}.ab button{width:52px;height:52px;border-radius:50%;background:#c9321f;font-weight:700}.ab button:first-child{background:#0f7a77}
+pre{background:#fff;border-radius:12px;padding:12px;max-width:900px;width:100%;box-sizing:border-box;overflow:auto;max-height:240px;font-size:13px}
+</style></head><body>
+<h1>Prova: Top-Pet dentro Top Pop Ville</h1>
+<fieldset id="specie" aria-label="Specie sbloccate al rifugio"></fieldset>
+<fieldset><label><input type="checkbox" id="tel"> schermo da telefono</label><label><input type="checkbox" id="vestiti"> solo due vestiti</label><label><input type="checkbox" id="moto"> riduci movimento</label><button id="zero">Cancella i progressi di prova</button></fieldset>
+<div class="dev"><div class="pad"><i></i><button data-k="ArrowUp">↑</button><i></i><button data-k="ArrowLeft">←</button><i></i><button data-k="ArrowRight">→</button><i></i><button data-k="ArrowDown">↓</button><i></i></div>
+<div class="scr" id="scr"><div class="casa" id="casa"><strong>La casa in Top Pop Ville</strong><span id="segue"></span><div id="pet"></div><button id="cuccia">Tocca la cuccia</button></div></div>
+<div class="ab"><button data-k="b">B</button><button data-k="a">A</button></div></div>
+<pre id="log">Nessuno stato salvato</pre>
+<script type="module">
+/* versione di prova del ponte: quella vera, con i tipi, è top-pet-bridge.ts */
+const $=i=>document.getElementById(i),V=1,TUTTE=['gatto','cane','tartaruga','coniglio','criceto','pappagallo'];let stato=null,catalogo=null,frame=null;
+try{stato=JSON.parse(localStorage.getItem('prova-top-pet'));}catch{}
+$('specie').innerHTML=TUTTE.map((s,i)=>`<label><input type="checkbox" value="${s}" ${i<3?'checked':''}> ${s}</label>`).join('');
+const sbloccate=()=>[...$('specie').querySelectorAll(':checked')].map(x=>x.value),manda=(type,o={})=>frame?.contentWindow.postMessage({type:'top-pet:'+type,version:V,...o},location.origin);
+function mostra(){const p=stato?.pets?.[stato.sel];$('segue').textContent=p?.at?`Ti segue in città: ${p.name} (${stato.sel}, colore ${p.col+1})`:'Nessun pet ti segue ancora';$('pet').replaceChildren(...sbloccate().filter(s=>stato?.pets?.[s]?.at).map(s=>{const b=document.createElement('button');b.textContent=`Tocca ${stato.pets[s].name}`;b.id='tocca-'+s;b.onclick=()=>apri(s);return b;}));$('log').textContent=stato?JSON.stringify(stato,null,1):'Nessuno stato salvato';}
+function apri(pet){frame=document.createElement('iframe');frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';frame.src='../site/index.html#incorporato';let fatto=false;
+  const r=e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;const m=e.data;if(m.type==='top-pet:ready'&&!fatto){fatto=true;catalogo=m.catalog;manda('open',{state:stato,species:sbloccate(),wear:$('vestiti').checked?['fiocco','sciarpa']:undefined,pet,reducedMotion:$('moto').checked});frame.focus();}
+    if(m.state){stato=m.state;localStorage.setItem('prova-top-pet',JSON.stringify(stato));mostra();}if(m.type==='top-pet:close'){removeEventListener('message',r);frame.remove();frame=null;}if(m.type==='top-pet:error')console.error(m);};
+  addEventListener('message',r);$('scr').append(frame);}
+$('cuccia').onclick=()=>apri();$('specie').onchange=mostra;$('tel').onchange=()=>$('scr').classList.toggle('tel',$('tel').checked);$('zero').onclick=()=>{stato=null;localStorage.removeItem('prova-top-pet');mostra();};
+for(const b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{e.preventDefault();manda('key',{key:b.dataset.k,down:true});};b.onpointerup=b.onpointerleave=()=>manda('key',{key:b.dataset.k,down:false});}
+window.prova={manda,get stato(){return stato;},get catalogo(){return catalogo;}};mostra();
+</script></body></html>

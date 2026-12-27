@@ -1,0 +1,64 @@
+# Top-Pet
+
+Il giochino tascabile di Top Pop Ville: un animaletto virtuale da accudire, per bambini dai 7 anni che sanno leggere.
+
+Indirizzo: https://lab.maramelchiori.it/top-pet/
+
+## Che cosa c'è
+
+- Sei animaletti: gatto, cane, tartaruga, coniglio, criceto e pappagallino, con nome e colore.
+- Pappa, bagno, palla, nanna, volo e foto. Le barre dei bisogni calano piano e si fermano: l'animaletto non si ammala mai.
+- Ventidue vestiti (testa, occhi, corpo) e sette travestimenti, da sbloccare con i cuori.
+- Dodici giochi in due livelli (7-9 e 10+ anni) e la **Sfida lampo**: 60 secondi, un errore costa 3 secondi.
+
+## Come si vede
+
+- **Telefono e tablet:** a tutto schermo.
+- **Computer:** in un finto telefono o in una console con croce, A e B, a scelta con i pulsanti in alto a destra.
+- **Dentro Top Pop Ville:** senza cornice, con le sole specie sbloccate. Vedi `integrazione/`.
+
+Il premio sono i cuori e non le stelle, perché in Top Pop Ville le stelle indicano l'amicizia con un abitante. Nel codice e nei salvataggi il campo si chiama ancora `stars`.
+
+Nessun account, nessuna pubblicità, nessun dato inviato. I salvataggi stanno nel browser, sotto la chiave `toppet.v1`.
+
+## Struttura
+
+| Percorso | Contenuto |
+|---|---|
+| `site/index.html` | pagina e stili |
+| `site/pet.js` | disegni: animaletti, accessori, cibi, icone |
+| `site/azione.js` | gelato al volo, segui la strada, corsa, labirinto |
+| `site/giochi.js` | giochi di testa, Sfida lampo e menu |
+| `site/cornice.js` | cornici al computer e tasti della console |
+| `site/incorporato.js` | collegamento con il gioco che lo ospita |
+| `site/game.js` | stato, bisogni, attività, suoni |
+| `site/sw.js` | uso senza rete |
+| `assets/` | logo |
+| `integrazione/` | protocollo, ponte per Top Pop Ville, script di copia, pagina di prova e prompt |
+| `publish.json` | scheda per lo scaffale del Lab |
+
+È un sito statico, senza build né dipendenze.
+
+## Provarlo in locale
+
+```
+npx serve site
+```
+
+## Aggiungere un animale al Lab
+
+1. In `site/pet.js`: una voce in `KINDS` (nome, tre nomi suggeriti, verso, tre colori) e il disegno in `pet()`.
+2. In `site/giochi.js`: la parola italiana e inglese in `TUTTE`.
+3. Controllare la home: oggi è pensata per sei animali.
+
+Top Pop Ville non lo mostra: ha un elenco suo e una copia che si aggiorna solo a mano. Gli identificativi già usati non si rinominano, perché i salvataggi dipendono da quelli.
+
+## Pubblicare
+
+Ogni push su `main` va online da solo in circa 2 minuti. Se si aggiunge o si rinomina un file, aggiornare l'elenco `FILES` in `site/sw.js` e aumentare il numero in `CACHE`.
+
+Per togliere l'etichetta "in sviluppo" dallo scaffale: `"inDevelopment": false` in `publish.json`.
+
+## Caratteri
+
+Bagel Fat One e Lexend, licenza SIL Open Font License 1.1 (testi in `site/font/`).
