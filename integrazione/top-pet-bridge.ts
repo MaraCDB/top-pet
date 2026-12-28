@@ -13,7 +13,7 @@ export interface TopPetRecord {
   col: number;
   /** Hearts won with this pet. */
   stars: number;
-  acc: { testa?: string; occhi?: string; corpo?: string };
+  acc: { testa?: string; occhi?: string; corpo?: string; mano?: string };
   fame: number;
   pulito: number;
   sonno: number;

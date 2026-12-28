@@ -8,7 +8,7 @@ Indirizzo: https://lab.maramelchiori.it/top-pet/
 
 - Sei animaletti: gatto, cane, tartaruga, coniglio, criceto e pappagallino, con nome e colore.
 - Pappa, bagno, palla, nanna, volo e foto. Le barre dei bisogni calano piano e si fermano: l'animaletto non si ammala mai.
-- Ventidue vestiti (testa, occhi, corpo) e sette travestimenti, da sbloccare con i cuori.
+- Trentanove vestiti (testa, occhi, corpo, mano) e tredici travestimenti, da sbloccare con i cuori.
 - Dodici giochi in due livelli (7-9 e 10+ anni) e la **Sfida lampo**: 60 secondi, un errore costa 3 secondi.
 
 ## Come si vede

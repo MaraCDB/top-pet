@@ -4,11 +4,14 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,rnd=(
 let ids=Object.keys(KINDS);const NUM=['zero','uno','due','tre','quattro','cinque'];
 const FOOD={carota:['una carota','carote'],mela:['una mela','mele'],pesce:['un pesciolino','pesciolini'],biscotto:['un biscotto','biscotti'],banana:['una banana','banane'],fragola:['una fragola','fragole']};
 /* vestiti: nome, etichetta, cuori necessari (M.stars), dove si mette */
-const WEAR=[['fiocco','Fiocco',0,'testa'],['cappellino','Festa',10,'testa'],['paglia','Da sole',20,'testa'],['antApe','Ape',25,'testa'],['fascia','Fascia',32,'testa'],['antFarfalla','Farfalla',39,'testa'],['corna','Renna',54,'testa'],['alberelli','Alberelli',70,'testa'],['antAlieno','Alieno',80,'testa'],['corona','Corona',90,'testa'],['tocco','Diploma',100,'testa'],
- ['occhiali','Tondi',5,'occhi'],['scuri','Da sole',20,'occhi'],['cuori','Cuori',62,'occhi'],
- ['sciarpa','Sciarpa',15,'corpo'],['magApe','Ape',25,'corpo'],['canotta','Basket',32,'corpo'],['ali','Farfalla',39,'corpo'],['mantello','Mantello',46,'corpo'],['maglione','Maglione',54,'corpo'],['abete','Abete',70,'corpo'],['tuta','Alieno',80,'corpo']];
+const WEAR=[['fiocco','Fiocco',0,'testa'],['cappellino','Festa',10,'testa'],['paglia','Da sole',20,'testa'],['antApe','Ape',25,'testa'],['fascia','Fascia',32,'testa'],['antFarfalla','Farfalla',39,'testa'],['corna','Renna',54,'testa'],['alberelli','Alberelli',70,'testa'],['antAlieno','Alieno',80,'testa'],['corona','Corona',90,'testa'],['tocco','Diploma',100,'testa'],['redHood','Cappuccio',120,'testa'],['dinoHood','Dinosauro',130,'testa'],['pirateHat','Pirata',140,'testa'],['knightHelmet','Elmo',150,'testa'],['wizardHat','Mago',160,'testa'],
+ ['occhiali','Tondi',5,'occhi'],['scuri','Da sole',20,'occhi'],['cuori','Cuori',62,'occhi'],['eyePatch','Benda',140,'occhi'],
+ ['sciarpa','Sciarpa',15,'corpo'],['magApe','Ape',25,'corpo'],['canotta','Basket',32,'corpo'],['ali','Farfalla',39,'corpo'],['mantello','Mantello',46,'corpo'],['maglione','Maglione',54,'corpo'],['abete','Abete',70,'corpo'],['tuta','Alieno',80,'corpo'],['overalls','Fattore',110,'corpo'],['redCape','Mantellina',120,'corpo'],['dinoSuit','Dinosauro',130,'corpo'],['pirateShirt','Pirata',140,'corpo'],['knightArmor','Armatura',150,'corpo'],['wizardRobe','Mago',160,'corpo'],
+ ['pitchfork','Forca',110,'mano'],['basket','Cestino',120,'mano'],['spyglass','Cannocchiale',140,'mano'],['woodenSword','Spada',150,'mano'],['wand','Bacchetta',160,'mano']];
+const SLOTS=['testa','occhi','corpo','mano'];
 /* travestimenti coordinati: si mettono con un tocco */
-const COMPLETI=[['Vacanza',20,{testa:'paglia',occhi:'scuri'}],['Ape',25,{testa:'antApe',corpo:'magApe'}],['Basket',32,{testa:'fascia',corpo:'canotta'}],['Farfalla',39,{testa:'antFarfalla',corpo:'ali'}],['Renna',54,{testa:'corna',corpo:'maglione'}],['Albero di Natale',70,{testa:'alberelli',corpo:'abete'}],['Alieno',80,{testa:'antAlieno',corpo:'tuta'}]];
+const COMPLETI=[['Vacanza',20,{testa:'paglia',occhi:'scuri'}],['Ape',25,{testa:'antApe',corpo:'magApe'}],['Basket',32,{testa:'fascia',corpo:'canotta'}],['Farfalla',39,{testa:'antFarfalla',corpo:'ali'}],['Renna',54,{testa:'corna',corpo:'maglione'}],['Albero di Natale',70,{testa:'alberelli',corpo:'abete'}],['Alieno',80,{testa:'antAlieno',corpo:'tuta'}],
+ ['Fattore',110,{testa:'paglia',corpo:'overalls',mano:'pitchfork'}],['Cappuccetto Rosso',120,{testa:'redHood',corpo:'redCape',mano:'basket'}],['Dinosauro',130,{testa:'dinoHood',corpo:'dinoSuit'}],['Pirata',140,{testa:'pirateHat',occhi:'eyePatch',corpo:'pirateShirt',mano:'spyglass'}],['Cavaliere',150,{testa:'knightHelmet',corpo:'knightArmor',mano:'woodenSword'}],['Mago',160,{testa:'wizardHat',corpo:'wizardRobe',mano:'wand'}]];
 const GROW=[0,30,65],SIZE=[.8,.92,1.04],NEEDS=[['fame','pappa'],['pulito','bagno'],['sonno','nanna'],['gioia','sorriso']];
 
 /* ---------- memoria: un cucciolo per specie ---------- */
@@ -18,7 +21,7 @@ const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d,ogg=v=>v&&typeof v==='obj
 function pulisci(r){r=ogg(r);const o={...r,v:1,sel:typeof r.sel==='string'?r.sel:'gatto',sound:r.sound===0||r.sound===false?0:1,age:r.age===3?3:2,wins:{...ogg(r.wins)},best:{...ogg(r.best)},pets:{}};
   for(const[k,p]of Object.entries(ogg(r.pets))){if(!p||typeof p!=='object')continue;const m={...p};
     if(typeof m.acc==='string'){const w=WEAR.find(a=>a[0]===m.acc);m.acc=w?{[w[3]]:w[0]}:{};}/* prima il vestito era uno solo */
-    m.acc=Object.fromEntries(Object.entries(ogg(m.acc)).filter(([q,v])=>['testa','occhi','corpo'].includes(q)&&typeof v==='string'));
+    m.acc=Object.fromEntries(Object.entries(ogg(m.acc)).filter(([q,v])=>SLOTS.includes(q)&&typeof v==='string'));
     m.name=String(m.name||KINDS[k]?.names[0]||k).slice(0,14);m.col=Math.trunc(num(m.col,0,2,0));m.stars=Math.trunc(num(m.stars,0,1e6,0));m.at=num(m.at,0,8.64e15,0);for(const[n]of NEEDS)m[n]=num(m[n],0,1,.6);o.pets[k]=m;}
   if(!ids.includes(o.sel))o.sel=ids[0]||'gatto';return o;}
 S=pulisci(S);
@@ -167,8 +170,8 @@ Giochi.init({S,save,tone,open:()=>openPanel(),close:()=>closePanel(),enter:()=>{
   sing(){do_('yes',300);A.chew=now+320;},won(t){save();reward('gioia',t,true);}});
 function openPanel(){$('panel').hidden=false;}
 const closePanel=()=>{$('panel').hidden=true;};
-const SCHEDE=[['completi','Travestimenti'],['testa','Testa'],['occhi','Occhi'],['corpo','Corpo']];let scheda='completi';
-const uguale=o=>['testa','occhi','corpo'].every(k=>(M.acc[k]||'')===(o[k]||''));
+const SCHEDE=[['completi','Travestimenti'],['testa','Testa'],['occhi','Occhi'],['corpo','Corpo'],['mano','In mano']];let scheda='completi';
+const uguale=o=>SLOTS.every(k=>(M.acc[k]||'')===(o[k]||''));
 const permesso=v=>Catalogo.ok('vestiti',v);
 function wardrobe(){setMode('');const c=$('card');c.className='guarda';
   c.innerHTML=`<h2>Che cosa mi metto?</h2><div class="armadio"><div class="prova"><canvas id="wPrev" aria-label="Prova"></canvas><b><img src="${icon('cuore')}" alt="Cuori"> ${M.stars}</b></div><div><div class="eta" role="group" aria-label="Tipo di vestito">${SCHEDE.map(([k,n])=>`<button id="ws-${k}">${n}</button>`).join('')}</div><div class="wear" id="wGrid"></div></div></div><div class="r"><button class="btn" id="wVia">Togli tutto</button><button class="btn go" id="wOk">Fatto</button></div>`;
@@ -176,7 +179,7 @@ function wardrobe(){setMode('');const c=$('card');c.className='guarda';
   $('wVia').onclick=()=>{M.acc={};save();tone(400,.1,{to:300});griglia();};$('wOk').onclick=()=>{closePanel();do_('spin');say(Object.keys(M.acc).length?'Come sto?':'Sto bene anche così!',{ms:3000});};griglia();openPanel();}
 function griglia(){const pieno=k=>k==='completi'?COMPLETI.some(c=>Object.values(c[2]).every(permesso)):WEAR.some(w=>w[3]===k&&permesso(w[0]));if(!pieno(scheda))scheda=SCHEDE.map(x=>x[0]).find(pieno)||scheda;for(const[k]of SCHEDE){$('ws-'+k).ariaPressed=String(k===scheda);$('ws-'+k).hidden=!pieno(k);}
   const V=scheda==='completi'?COMPLETI.map((c,i)=>[...c,i]).filter(c=>Object.values(c[2]).every(permesso)).map(([n,s,o,i])=>({id:'c'+i,n,s,pics:Object.values(o),on:uguale(o),set:()=>{M.acc=uguale(o)?{}:{...o};}})):WEAR.filter(w=>w[3]===scheda&&permesso(w[0])).map(([k,n,s])=>({id:k,n,s,pics:[k],on:M.acc[scheda]===k,set:()=>{if(M.acc[scheda]===k)delete M.acc[scheda];else M.acc[scheda]=k;}}));
-  $('wGrid').replaceChildren(...V.map(v=>{const b=document.createElement('button'),no=M.stars<v.s;b.id='w-'+v.id;b.className=(no?'no ':'')+(v.pics.length>1?'due':'');b.ariaPressed=String(v.on);b.innerHTML=`<div>${v.pics.map(p=>`<img src="${icon(p)}" alt="">`).join('')}</div>${v.n}${no?`<em><img src="${icon('cuore')}" alt="Cuori necessari"> ${v.s}</em>`:''}`;
+  $('wGrid').replaceChildren(...V.map(v=>{const b=document.createElement('button'),no=M.stars<v.s;b.id='w-'+v.id;b.className=(no?'no ':'')+(v.pics.length>1?'due':'')+(v.pics.length>2?' many':'');b.ariaPressed=String(v.on);b.innerHTML=`<div>${v.pics.map(p=>`<img src="${icon(p)}" alt="">`).join('')}</div>${v.n}${no?`<em><img src="${icon('cuore')}" alt="Cuori necessari"> ${v.s}</em>`:''}`;
     b.onclick=()=>{if(no){tone(260,.15);$('card').firstChild.innerHTML=`${v.s-M.stars===1?'Ti manca':'Ti mancano'} ${v.s-M.stars} <img class="zam" src="${icon('cuore')}" alt="cuori">`;return;}v.set();save();tone(800,.12,{to:1200});$('card').firstChild.textContent='Che cosa mi metto?';griglia();};return b;}));}
 /* anteprima dal vivo nell'armadio */
 function prova(){const c=$('wPrev');if(!c||$('panel').hidden)return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(!w)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
