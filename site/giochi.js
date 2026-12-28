@@ -21,7 +21,7 @@ function clock(h,m,nums=true){return g=>{circ(g,0,0,46,INK);circ(g,0,0,41,'#fff'
   const L=(a,l,w,c)=>{g.lineCap='round';g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(a)*l,-Math.cos(a)*l);g.stroke();};L((h%12+m/60)*TAU/12,17,6,'#e8384f');L(m*TAU/60,27,4,'#2f6fd6');circ(g,0,0,4,INK);};}
 const BIN={carta:['#2f6fd6','giornale','nella carta'],plastica:['#ffc928','bottigliaP','nella plastica'],vetro:['#3fa648','bottigliaV','nel vetro'],organico:['#8a5a34','torsolo','nell’organico']};
 const bin=k=>g=>{const[c,i]=BIN[k];shape(g,'M-34-20H34L28 46H-28Z',c,6);shape(g,rr(-40,-32,80,14,6),c,6);shape(g,rr(-10,-41,20,10,4),c,5);circ(g,0,14,21,'#fff');g.save();g.translate(0,14);g.scale(.36,.36);ART[i](g);g.restore();};
-const box=(c,who,out)=>g=>{if(who){g.save();g.beginPath();g.rect(-60,-90,120,out?104:97);g.clip();g.translate(0,out?46:58);g.scale(.27,.27);pet(g,who.k,KINDS[who.k].pal[who.col],{t:1,happy:out?1:.3,armL:out?2.4:.2,armR:out?2.4:.2,look:{x:0,y:0},acc:out?who.acc:null});g.restore();}
+const box=(c,who,out)=>g=>{if(who){g.save();g.beginPath();g.rect(-60,-90,120,out?104:97);g.clip();g.translate(0,out?46:58);g.scale(.265,.265);pet(g,who.k,KINDS[who.k].pal[who.col],{t:1,happy:out?1:.3,armL:out?2.4:.2,armR:out?2.4:.2,look:{x:0,y:0},acc:out?who.acc:null});g.restore();}
   shape(g,rr(-38,4,76,42,5),c,6);shape(g,out?'M-38 4L-52 18L-46 24L-32 10Z':rr(-43,-6,86,16,4),c,6);if(out)shape(g,'M38 4L52 18L46 24L32 10Z',c,6);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-7,out?7:12,14,out?36:31);};
 Object.assign(ART,{
  giochi(g){shape(g,'M-26-20H26C44-20 50 20 42 30C34 38 24 24 18 14H-18C-24 24-34 38-42 30C-50 20-44-20-26-20Z','#8f5bd0',6);g.fillStyle='#fff';g.fillRect(-31,-6,18,6);g.fillRect(-25,-12,6,18);circ(g,17,2,5.5,'#ffd045');circ(g,28,-8,5.5,'#ff4f7a');shape(g,'M-3-20V-34H3V-20',INK,3);circ(g,0,-36,7,'#e8384f');},
@@ -32,9 +32,9 @@ Object.assign(ART,{
  inglese(g){shape(g,'M-30-36H30Q46-36 46-20V8Q46 24 30 24H-4L-24 42V24H-30Q-46 24-46 8V-20Q-46-36-30-36Z','#fff',6);txt(g,'Hi!',0,-5,36,'#2f6fd6',0);},
  riciclo(g){bin('vetro')(g);},orologio(g){clock(3,0,false)(g);},
  lampo(g){shape(g,'M10-46L-30 8H-4L-12 46L32-12H5L20-46Z','#fff',6);},
- nascondino(g){g.translate(0,8);box('#e8384f',{k:Catalogo.prima(),col:0},true)(g);},
+ nascondino(g){g.scale(.92,.92);box('#e8384f',{k:Catalogo.prima(),col:0},true)(g);},
  giornale(g){shape(g,'M-36-30H28V34H-30Q-36 34-36 28Z','#f4f1ea',5);shape(g,'M28-16H40V26Q40 34 34 34H28Z','#d8d2c4',5);g.fillStyle=INK;g.fillRect(-28,-22,48,9);g.fillStyle='#9a93a5';g.fillRect(-28,-6,20,18);for(let i=0;i<5;i++)g.fillRect(i<3?-3:-28,-6+i*8,i<3?23:48,4);},
- cartone(g){shape(g,'M-38-10L0 6V44L-38 26Z','#c98d4e',5);shape(g,'M38-10L0 6V44L38 26Z','#b0763b',5);shape(g,'M0-26L38-10L0 6L-38-10Z','#e2ab6c',5);shape(g,'M38-10L52-24L14-40L0-26Z','#d99f60',5);},
+ cartone(g){g.translate(-6,0);shape(g,'M-38-10L0 6V44L-38 26Z','#c98d4e',5);shape(g,'M38-10L0 6V44L38 26Z','#b0763b',5);shape(g,'M0-26L38-10L0 6L-38-10Z','#e2ab6c',5);shape(g,'M38-10L52-24L14-40L0-26Z','#d99f60',5);},
  bottigliaP(g){shape(g,'M-8-34H8V-24Q20-16 20-2V38Q20 44 14 44H-14Q-20 44-20 38V-2Q-20-16-8-24Z','#c9efff',5);shape(g,rr(-11,-46,22,13,3),'#2f6fd6',5);g.fillStyle='#5fb8ea';g.fillRect(-17,4,34,20);g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(-11,-6);g.lineTo(-11,0);g.moveTo(-11,28);g.lineTo(-11,38);g.stroke();},
  flacone(g){shape(g,'M-22-14Q-22-24-10-24H12Q24-24 24-14V38Q24 44 18 44H-16Q-22 44-22 38Z','#ff9ac0',5);shape(g,'M-5-34H7V-24H-5Z','#fff',5);shape(g,'M-24-44H10V-34H-14L-24-36Z','#fff',5);circ(g,1,10,12,'#fff');circ(g,-2,8,5,'#9fe0ff');circ(g,6,13,4,'#9fe0ff');},
  bottigliaV(g){shape(g,'M-7-46H7V-20Q18-12 18 2V38Q18 44 12 44H-12Q-18 44-18 38V2Q-18-12-7-20Z','#4fb870',5);shape(g,rr(-17,6,34,22,2),'#fff3dc',4);g.strokeStyle='#c4f0d0';g.lineWidth=4;g.beginPath();g.moveTo(-10,-8);g.lineTo(-10,1);g.stroke();},

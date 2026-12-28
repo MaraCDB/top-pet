@@ -68,7 +68,7 @@ function buildHome(){
 }
 function choose(k){S.sel=k;const m=mine(k);save();$('name').value=m.name;
   $('cols').replaceChildren(...KINDS[k].pal.map((p,i)=>{const b=document.createElement('button');b.style.background=p[0];b.ariaLabel='Colore '+(i+1);b.ariaPressed=String(i===m.col);b.onclick=()=>{m.col=i;choose(k);cards[k].hop=performance.now();};return b;}));
-  for(const q of ids){const r=S.pets[q],{b,s}=cards[q];b.ariaPressed=String(q===k);s.textContent=KINDS[q].name;if(r?.at){const e=document.createElement('small');const z=new Image();z.className='zam';z.src=icon('cuore');z.alt='cuori';e.append(`${r.name} ${r.stars}`,z);s.append(e);}}}
+  for(const q of ids){const r=S.pets[q],{b,s}=cards[q];b.ariaPressed=String(q===k);s.textContent=KINDS[q].name;if(r?.at){const e=document.createElement('small');const z=new Image();z.className='zam';z.src=icon('cuore');z.alt='cuori';const count=document.createElement('i');count.append(r.stars,z);e.append(`${r.name} `,count);s.append(e);}}}
 $('name').oninput=e=>{mine(S.sel).name=e.target.value.trim()||KINDS[S.sel].names[0];save();};
 $('dice').onclick=()=>{const m=mine(S.sel);m.name=pick(KINDS[S.sel].names.filter(n=>n!==m.name));$('name').value=m.name;save();};
 function drawHome(t){
@@ -141,7 +141,7 @@ function act(k){
 /* pappa: il cucciolo chiede un certo numero di cibi */
 function newMeal(){const max=[3,4,5][level(M.stars)],n=1+Math.floor(Math.random()*max),f=pick(Object.keys(FOOD));want={f,n,got:0};
   const others=Object.keys(FOOD).filter(k=>k!==f).sort(()=>Math.random()-.5).slice(0,3);Q.set=[f,...others].sort(()=>Math.random()-.5);foods=Q.set.map(mkFood);meal();}
-function mkFood(f,i){let side=i<2?-1:1,x=W/2+side*Math.min(W*.4,Math.max(W*.24,K()*165)),y=HH*(i%2?.62:.36);if(tall){x=W*(.14+.24*i);y=floor-U*SIZE[level(M.stars)]*370;}return{f,i,x,y,hx:x,hy:y,r:Math.min(W,HH)*.075,pop:now,by:null};}
+function mkFood(f,i){let side=i<2?-1:1,x=W/2+side*Math.min(W*.4,Math.max(W*.24,K()*165)),y=HH*(i%2?.62:.36);if(!tall&&W<700){const r=Math.min(W,HH)*.075,top=Math.max(HH*.36,150+r);y=i%2?Math.max(HH*.62,top+2.5*r+8):top;}if(tall){x=W*(.14+.24*i);y=floor-U*SIZE[level(M.stars)]*370;}return{f,i,x,y,hx:x,hy:y,r:Math.min(W,HH)*.075,pop:now,by:null};}
 const meal=t=>say(t||(want.n===1?`Vorrei ${FOOD[want.f][0]}!`:`Vorrei ${NUM[want.n]} ${FOOD[want.f][1]}!`),{pics:Array.from({length:want.n},(_,i)=>[want.f,i>=want.got])});
 function eat(o){foods=foods.filter(f=>f!==o);const p=mouthAt();
   if(o.f!==want.f){do_('no');ohoh();foods.push(mkFood(o.f,o.i));meal(want.n===1?`No, grazie! Vorrei ${FOOD[want.f][0]}.`:`No, grazie! Vorrei ${FOOD[want.f][1]}.`);return;}
