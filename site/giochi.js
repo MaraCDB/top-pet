@@ -72,7 +72,7 @@ const QUIZ={
   if(L===2){if(r%2){ok=b;parti=[S,'−',a];}else{ok=S;parti=[a,'+',b];}}
   else if(Math.random()<.75){const d=PRIMI.find(x=>x!==a&&x!==b);ok=somma(b,d);parti=[S,'−',a,'+',d];}else{ok=pick(MISTI[S]);const t=MISTI[S].find(x=>x!==ok);parti=[ok,'+',t,'−',t];}
   const conto=parti.join(' ');return{id:conto,q:'Mescola i colori: in che scatola sono?',row:true,hide:true,
-   vis:parti.map(x=>C6[x]?`<span class="tinta">${L===2?img('v'+x,vernice(C6[x])):''}<i>${x}</i></span>`:`<b>${x}</b>`).join('')+'<b>=</b><b class="q">?</b>',
+   vis:parti.map(x=>C6[x]?`<span class="tinta">${L===2?img('v'+x,vernice(C6[x])):''}<i>${x}</i></span>`:`<b>${x}</b>`).join('')+'<span class="result"><b>=</b><b class="q">?</b></span>',
    o:mix(Object.keys(C6)).map(c=>({h:img('s'+c,box(C6[c]))+`<i>${c}</i>`,ok:c===ok,poi:img('s'+c+who.k+who.col+who.key+'fuori',box(C6[c],who,true))+`<i>${c}</i>`})),dopo:`${cap(conto)} = ${ok}!`};}
 };
 
