@@ -4,6 +4,6 @@
     "name": "Top-Pet",
     "logo": "assets/logo-card.webp",
     "color": "#7CCF4F",
-    "inDevelopment": true
+    "inDevelopment": false
   }
 }
