@@ -12,7 +12,7 @@ const SLOTS=['testa','occhi','corpo','mano'];
 /* travestimenti coordinati: si mettono con un tocco */
 const COMPLETI=[['Vacanza',20,{testa:'paglia',occhi:'scuri'}],['Ape',25,{testa:'antApe',corpo:'magApe'}],['Basket',32,{testa:'fascia',corpo:'canotta'}],['Farfalla',39,{testa:'antFarfalla',corpo:'ali'}],['Renna',54,{testa:'corna',corpo:'maglione'}],['Albero di Natale',70,{testa:'alberelli',corpo:'abete'}],['Alieno',80,{testa:'antAlieno',corpo:'tuta'}],
  ['Fattore',110,{testa:'paglia',corpo:'overalls',mano:'pitchfork'}],['Cappuccetto Rosso',120,{testa:'redHood',corpo:'redCape',mano:'basket'}],['Dinosauro',130,{testa:'dinoHood',corpo:'dinoSuit'}],['Pirata',140,{testa:'pirateHat',occhi:'eyePatch',corpo:'pirateShirt',mano:'spyglass'}],['Cavaliere',150,{testa:'knightHelmet',corpo:'knightArmor',mano:'woodenSword'}],['Mago',160,{testa:'wizardHat',corpo:'wizardRobe',mano:'wand'}]];
-const GROW=[0,30,65],SIZE=[.8,.92,1.04],NEEDS=[['fame','pappa'],['pulito','bagno'],['sonno','nanna'],['gioia','sorriso']];
+const DIPLOMA_HEARTS=100,GROW=[0,30,65],SIZE=[.8,.92,1.04],NEEDS=[['fame','pappa'],['pulito','bagno'],['sonno','nanna'],['gioia','sorriso']];
 
 /* ---------- memoria: un cucciolo per specie ---------- */
 const KEY='toppet.v1';let S={};if(!Incorporato.attivo)try{S=JSON.parse(localStorage.getItem(KEY));}catch{}
@@ -174,9 +174,10 @@ const SCHEDE=[['completi','Travestimenti'],['testa','Testa'],['occhi','Occhi'],[
 const uguale=o=>SLOTS.every(k=>(M.acc[k]||'')===(o[k]||''));
 const permesso=v=>Catalogo.ok('vestiti',v);
 function wardrobe(){setMode('');const c=$('card');c.className='guarda';
-  c.innerHTML=`<h2>Che cosa mi metto?</h2><div class="armadio"><div class="prova"><canvas id="wPrev" aria-label="Prova"></canvas><b><img src="${icon('cuore')}" alt="Cuori"> ${M.stars}</b></div><div><div class="eta" role="group" aria-label="Tipo di vestito">${SCHEDE.map(([k,n])=>`<button id="ws-${k}">${n}</button>`).join('')}</div><div class="wear" id="wGrid"></div></div></div><div class="r"><button class="btn" id="wVia">Togli tutto</button><button class="btn go" id="wOk">Fatto</button></div>`;
+  c.innerHTML=`<h2>Che cosa mi metto?</h2><div class="armadio"><div class="prova"><canvas id="wPrev" aria-label="Prova"></canvas><b><img src="${icon('cuore')}" alt="Cuori"> ${M.stars}</b></div><div><div class="eta" role="group" aria-label="Tipo di vestito">${SCHEDE.map(([k,n])=>`<button id="ws-${k}">${n}</button>`).join('')}</div><div class="wear" id="wGrid"></div></div></div><div class="r"><button class="btn" id="wVia">Togli tutto</button>${M.stars<DIPLOMA_HEARTS?'':`<button class="btn" id="wDiploma"><img src="${icon('tocco')}" alt="">Diploma</button>`}<button class="btn go" id="wOk">Fatto</button></div>`;
   for(const[k]of SCHEDE)$('ws-'+k).onclick=()=>{scheda=k;griglia();};
-  $('wVia').onclick=()=>{M.acc={};save();tone(400,.1,{to:300});griglia();};$('wOk').onclick=()=>{closePanel();do_('spin');say(Object.keys(M.acc).length?'Come sto?':'Sto bene anche così!',{ms:3000});};griglia();openPanel();}
+  if($('wDiploma'))$('wDiploma').onclick=()=>showDiploma(wardrobe);
+  $('wVia').onclick=()=>{M.acc={};save();tone(400,.1,{to:300});griglia();};$('wOk').onclick=()=>{closePanel();Q.t0=now;do_('spin');say(Object.keys(M.acc).length?'Come sto?':'Sto bene anche così!',{ms:3000});};griglia();openPanel();}
 function griglia(){const pieno=k=>k==='completi'?COMPLETI.some(c=>Object.values(c[2]).every(permesso)):WEAR.some(w=>w[3]===k&&permesso(w[0]));if(!pieno(scheda))scheda=SCHEDE.map(x=>x[0]).find(pieno)||scheda;for(const[k]of SCHEDE){$('ws-'+k).ariaPressed=String(k===scheda);$('ws-'+k).hidden=!pieno(k);}
   const V=scheda==='completi'?COMPLETI.map((c,i)=>[...c,i]).filter(c=>Object.values(c[2]).every(permesso)).map(([n,s,o,i])=>({id:'c'+i,n,s,pics:Object.values(o),on:uguale(o),set:()=>{M.acc=uguale(o)?{}:{...o};}})):WEAR.filter(w=>w[3]===scheda&&permesso(w[0])).map(([k,n,s])=>({id:k,n,s,pics:[k],on:M.acc[scheda]===k,set:()=>{if(M.acc[scheda]===k)delete M.acc[scheda];else M.acc[scheda]=k;}}));
   $('wGrid').replaceChildren(...V.map(v=>{const b=document.createElement('button'),no=M.stars<v.s;b.id='w-'+v.id;b.className=(no?'no ':'')+(v.pics.length>1?'due':'')+(v.pics.length>2?' many':'');b.ariaPressed=String(v.on);b.innerHTML=`<div>${v.pics.map(p=>`<img src="${icon(p)}" alt="">`).join('')}</div>${v.n}${no?`<em><img src="${icon('cuore')}" alt="Cuori necessari"> ${v.s}</em>`:''}`;
@@ -187,12 +188,25 @@ function prova(){const c=$('wPrev');if(!c||$('panel').hidden)return;const d=Math
 let shooting=false;
 function photo(){if(shooting)return;shooting=true;setMode('');A.happy=1;let n=3;const step=()=>{if(!on){shooting=false;return;}if(n){say(String(n));tone(500,.12);n--;setTimeout(step,1000);return;}
     say('');draw(true);const u=cv.toDataURL('image/jpeg',.9);shooting=false;$('flash').className='';void $('flash').offsetWidth;$('flash').className='on';noise(.12,2500,.4);
-    $('card').className='';$('card').innerHTML=`<img alt="La tua foto con ${KINDS[S.sel].art}"><div class="r"><button class="btn go" id="pSave">Salva la foto</button><button class="btn" id="pNo">Chiudi</button></div>`;
-    $('card').firstChild.src=u;$('pNo').onclick=closePanel;openPanel();
-    const b=$('pSave');b.onclick=async()=>{try{const d=await window.claude?.use?.('downloads');
-      if(d)await d.save({filename:'foto-top-pet.jpg',data:new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'})});
-      else{const a=document.createElement('a');a.href=u;a.download='foto-top-pet.jpg';a.click();}b.textContent='Salvata';}catch{b.textContent='Non salvata, riprova';}};};
+    showPicture(u,{alt:`La tua foto con ${KINDS[S.sel].art}`,filename:'foto-top-pet.jpg',save:'Salva la foto',saved:'Salvata',failed:'Non salvata, riprova'});};
   step();}
+function showPicture(u,{alt,filename,save:label,saved,failed,close=closePanel}){
+  $('card').className='';$('card').innerHTML=`<img><div class="r"><button class="btn go" id="pSave">${label}</button><button class="btn" id="pNo">Chiudi</button></div>`;
+  $('card').firstChild.alt=alt;$('card').firstChild.src=u;$('pNo').onclick=close;openPanel();
+  const b=$('pSave');b.onclick=async()=>{try{const d=await window.claude?.use?.('downloads');
+    if(d)await d.save({filename,data:new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'})});
+    else{const a=document.createElement('a');a.href=u;a.download=filename;a.click();}b.textContent=saved;}catch{b.textContent=failed;}};}
+function diplomaImage(){const c=document.createElement('canvas');c.width=1200;c.height=900;const q=c.getContext('2d');
+  const sheet=(x,y,w,h,r,fill)=>{q.beginPath();q.roundRect(x,y,w,h,r);q.fillStyle=fill;q.fill();q.stroke();};
+  const write=(text,y,px,color)=>{do{q.font=`${px}px "Bagel Fat One",Lexend,sans-serif`;px-=2;}while(q.measureText(text).width>500&&px>20);q.fillStyle=color;q.fillText(text,830,y);};
+  q.lineCap=q.lineJoin='round';q.textAlign='center';q.textBaseline='middle';q.fillStyle='#d9f0f6';q.fillRect(0,0,1200,900);
+  q.strokeStyle=INK;q.lineWidth=10;sheet(70,85,1060,730,0,'#fff3d6');for(const y of[45,775]){sheet(40,y,1120,80,40,'#f0cf94');for(const x of[80,1120]){circ(q,x,y+40,20,INK);circ(q,x,y+40,11,'#fff3d6');}}
+  q.strokeStyle='#ffc629';q.lineWidth=7;q.beginPath();q.roundRect(105,155,990,590,26);q.stroke();
+  write('Diploma',265,130,'#6a48b8');write('di migliore amico',370,66,INK);write(M.name,510,110,'#c9321f');
+  q.save();q.translate(830,655);q.scale(1.3,1.3);ART.cuore(q);q.restore();
+  q.save();q.translate(330,705);q.scale(1.25,1.25);q.fillStyle='rgba(35,38,77,.2)';ell(q,0,0,84,12);q.fill();pet(q,S.sel,KINDS[S.sel].pal[M.col],{t:1.2,happy:.8,armL:.35,armR:.35,look:{x:0,y:0},acc:M.acc});q.restore();
+  return c.toDataURL('image/jpeg',.92);}
+function showDiploma(close){showPicture(diplomaImage(),{alt:`Diploma di migliore amico: ${M.name}`,filename:'diploma-top-pet.jpg',save:'Salva il diploma',saved:'Salvato',failed:'Non salvato, riprova',close});}
 
 /* ---------- aggiornamento ---------- */
 function update(){
@@ -248,6 +262,7 @@ function update(){
     if(now-(update.z||0)>1000){update.z=now;meters();}
     if(M.sonno>=.995&&now-Q.t0>9000)reward('sonno','Buongiorno! Ho dormito benissimo!');}
   A.night=lerp(A.night,mode==='nanna'?1:0,dt*2);
+  if(!mode&&!shooting&&!mouse.down&&!M.diploma&&M.stars>=DIPLOMA_HEARTS&&now-Q.t0>3500){M.diploma=true;save();tada(true);return showDiploma();}
     /* a riposo, chiede ciò che gli manca di più */
   if(!mode&&!shooting&&now>Q.idle){Q.idle=now+14000;const[low]=[['fame','pappa','Ho fame!'],['pulito','bagno','Voglio fare il bagno!'],['sonno','nanna','Ho sonno…'],['gioia','palla','Giochiamo a palla?']].sort((a,b)=>M[a[0]]-M[b[0]]);
     for(const e in BT)if(e!=='vestiti')$('a-'+e).classList.remove('call');
