@@ -6,7 +6,7 @@ function cornice(){if(DENTRO)return;const c=LARGO.matches&&scelta==='console';B.
 for(const b of $('cambia').children)b.onclick=()=>{scelta=b.dataset.c;try{localStorage.setItem('toppet.cornice',scelta);}catch{}cornice();b.blur();};
 LARGO.onchange=cornice;cornice();
 if(!DENTRO){const FUORI=matchMedia('(min-width:760px) and (min-height:560px) and (hover:hover) and (pointer:fine)'),framed=matchMedia('(min-width:560px) and (min-height:560px) and (hover:hover) and (pointer:fine)'),INTERO=matchMedia('(display-mode:fullscreen),(display-mode:standalone)'),buttons=document.querySelectorAll('.fullscreen');
-  const posto=()=>{(framed.matches?B:$('home')).prepend($('fullscreen'),$('padlock'));(FUORI.matches?B:$('home')).prepend($('lab'));const off=!document.fullscreenEnabled||!!document.fullscreenElement||INTERO.matches;for(const b of buttons)b.hidden=off||(framed.matches&&b.id!=='fullscreen');};
+  const posto=()=>{(framed.matches?B:$('home')).prepend($('fullscreen'));(FUORI.matches?B:$('home')).prepend($('lab'),$('padlock'));const off=!document.fullscreenEnabled||!!document.fullscreenElement||INTERO.matches;for(const b of buttons)b.hidden=off||(framed.matches&&b.id!=='fullscreen');};
   for(const b of buttons)b.onclick=()=>document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
   FUORI.onchange=framed.onchange=INTERO.onchange=posto;document.addEventListener('fullscreenchange',posto);posto();$('lab').hidden=false;}
 /* dentro un altro gioco: disposizione orizzontale o verticale secondo la forma del riquadro */

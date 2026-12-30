@@ -58,7 +58,7 @@ node --test
 
 ## Area genitori
 
-Il lucchetto nella home si apre tenendolo premuto per 2 secondi e chiede una moltiplicazione. La stessa domanda compare prima di "Torna al Lab".
+Il lucchetto nella home si apre tenendolo premuto per 2 secondi e chiede una moltiplicazione. La stessa domanda compare prima di "Torna al Lab". Il tasto "Indietro" del browser o del telefono, invece, fa uscire dal gioco senza la domanda, perché non si può bloccare in modo affidabile.
 
 Il timer del tempo di gioco c'è solo nell'app, che apre il gioco con `?app=1`. Per provarlo in locale basta aggiungere `?app=1` all'indirizzo: vale finché la scheda del browser resta aperta.
 

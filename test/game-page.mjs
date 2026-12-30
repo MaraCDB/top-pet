@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const SITE = new URL('../site/', import.meta.url);
-const GAME_FILES = ['incorporato.js', 'pet.js', 'azione.js', 'giochi.js', 'game.js', 'cornice.js'];
+const GAME_FILES = ['incorporato.js', 'pet.js', 'azione.js', 'giochi.js', 'game.js', 'cornice.js', 'parents.js'];
 
 /** Reads a file of the site as text. */
 export const readSiteFile = (name) => readFileSync(new URL(name, SITE), 'utf8');
@@ -158,7 +158,7 @@ function createKeyEvent(type, { key, repeat = false, isTrusted = false }) {
 }
 
 /** Loads the real files of the game, in the order of the page, on a small imitation of the browser. */
-export function openGame({ embedded = false, framed = false, parentsPackage } = {}) {
+export function openGame({ embedded = false, mouseWidth = 0, parentsPackage } = {}) {
   const clock = createClock();
   const pageElements = new Map();
   const createdElements = [];
@@ -203,7 +203,7 @@ export function openGame({ embedded = false, framed = false, parentsPackage } = 
     setTimeout: clock.schedule,
     clearTimeout: clock.cancel,
     requestAnimationFrame: (action) => clock.schedule(action, 16),
-    matchMedia: (query) => ({ matches: framed && query.startsWith('(min-width') }),
+    matchMedia: (query) => ({ matches: Number(/^\(min-width:(\d+)px/.exec(query)?.[1]) <= mouseWidth }),
     devicePixelRatio: 1,
     innerWidth: 400,
     innerHeight: 700,
@@ -221,13 +221,12 @@ export function openGame({ embedded = false, framed = false, parentsPackage } = 
     },
     console: { ...console, error: (...details) => errors.push(details) },
   });
+  window.ParentsArea = parentsPackage;
   window.parent = embedded ? { postMessage() {} } : window;
   for (const id of ['panel', 'play', 'board', 'padlock', 'lab']) getElement(id).hidden = true;
   const context = vm.createContext(window);
   const run = (code, filename) => vm.runInContext(code, context, { filename });
   for (const name of GAME_FILES) run(readSiteFile(name), name);
-  window.ParentsArea = parentsPackage;
-  run(readSiteFile('parents.js'), 'parents.js');
   return {
     window,
     document,

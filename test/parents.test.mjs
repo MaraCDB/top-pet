@@ -59,6 +59,33 @@ function playQuiz(game) {
   game.window.Giochi.play('inglese');
 }
 
+function winQuiz(game) {
+  playQuiz(game);
+  for (let answer = 0; answer < 4; answer += 1) {
+    game.element('c-1').click();
+    game.advance(1700);
+  }
+  game.element('c-1').click();
+  for (let frame = 0; frame < 200 && !isMessageVisible(game); frame += 1) game.advance(16);
+  assert.equal(isMessageVisible(game), true);
+}
+
+function isMessageVisible(game) {
+  return !game.element('say').hidden;
+}
+
+function readMessage(game) {
+  return game.element('say').children[0];
+}
+
+function assertFirstRequestIsOnTime(game) {
+  game.advance(8800);
+  assert.equal(isMessageVisible(game), false);
+  game.advance(400);
+  assert.equal(isMessageVisible(game), true);
+  assert.equal(readMessage(game), 'Voglio fare il bagno!');
+}
+
 function recordGameKeys(game) {
   const keys = [];
   game.window.Azione.cur.G.key = (key, isDown) => keys.push([key, isDown]);
@@ -135,12 +162,13 @@ test('onPause can run while the package is still being created', () => {
   assert.equal(game.window.Incorporato.pausa, false);
 });
 
-test('the padlock moves together with the full screen button', () => {
-  for (const [framed, parentName] of [[false, 'home'], [true, 'body']]) {
-    const { game } = openGameWithPackage({ framed });
-    const parent = parentName === 'body' ? game.document.body : game.element('home');
-    assert.equal(game.element('padlock').parentElement, parent);
-    assert.equal(game.element('fullscreen').parentElement, parent);
+test('the padlock moves together with the link to the other games', () => {
+  for (const [mouseWidth, padlockPlace, fullscreenPlace] of [[0, 'home', 'home'], [560, 'home', 'body'], [759, 'home', 'body'], [760, 'body', 'body']]) {
+    const { game } = openGameWithPackage({ mouseWidth });
+    const places = { home: game.element('home'), body: game.document.body };
+    assert.equal(game.element('padlock').parentElement, places[padlockPlace], `padlock at ${mouseWidth}`);
+    assert.equal(game.element('lab').parentElement, places[padlockPlace], `link at ${mouseWidth}`);
+    assert.equal(game.element('fullscreen').parentElement, places[fullscreenPlace], `full screen at ${mouseWidth}`);
   }
 });
 
@@ -290,6 +318,114 @@ test('an old hint does not remove the message that follows it', () => {
   assert.equal(game.element('bq').textContent, praise);
 });
 
+test('the message of a won game waits for the end of the pause', () => {
+  const { game, options } = openGameWithPackage();
+  enterRoom(game);
+  winQuiz(game);
+  const message = readMessage(game);
+  game.advance(2000);
+  options.onPause();
+  game.advance(LONG_PAUSE);
+  assert.equal(isMessageVisible(game), true);
+  options.onResume();
+  game.advance(3000);
+  assert.equal(isMessageVisible(game), true);
+  assert.equal(readMessage(game), message);
+  game.advance(800);
+  assert.equal(isMessageVisible(game), false);
+});
+
+test('an old message does not hide the one that follows it', () => {
+  const { game } = openGameWithPackage();
+  enterRoom(game);
+  game.advance(3000);
+  game.element('a-bagno').click();
+  game.advance(3000);
+  assert.equal(isMessageVisible(game), true);
+  assert.equal(readMessage(game), 'Strofina le macchie!');
+});
+
+test('no request replaces the message right after a pause', () => {
+  const { game, options } = openGameWithPackage();
+  enterRoom(game);
+  winQuiz(game);
+  const message = readMessage(game);
+  options.onPause();
+  game.advance(LONG_PAUSE);
+  options.onResume();
+  game.advance(1000);
+  assert.equal(readMessage(game), message);
+});
+
+test('the clock of the room works when the pause starts before the first frame', () => {
+  const { game, options } = openGameWithPackage({ packageSettings: { duringCreation: ({ onPause }) => onPause() } });
+  game.advance(LONG_PAUSE);
+  options.onResume();
+  game.advance(100);
+  game.element('go').click();
+  assertFirstRequestIsOnTime(game);
+});
+
+test('the clock of the room works when the host game pauses before the first frame', () => {
+  const { game: savedGame } = openGameWithPackage();
+  enterRoom(savedGame);
+  const game = openGame({ embedded: true });
+  const send = (data) => {
+    const message = Object.assign(new Event('message'), { data: { version: 1, ...data }, origin: 'https://game.test', source: game.window.parent });
+    game.window.dispatchEvent(message);
+  };
+  game.advance(5000);
+  send({ type: 'top-pet:open', species: ['gatto'], state: JSON.parse(savedGame.storage.getItem('toppet.v1')), pet: 'gatto' });
+  send({ type: 'top-pet:pause', on: true });
+  game.advance(LONG_PAUSE);
+  send({ type: 'top-pet:pause', on: false });
+  assertFirstRequestIsOnTime(game);
+});
+
+test('the sounds of a bite wait for the end of the pause', () => {
+  const { game, options } = openGameWithPackage();
+  enterRoom(game);
+  const [audioContext] = game.audioContexts;
+  const { createBufferSource } = audioContext;
+  let bites = 0;
+  audioContext.createBufferSource = () => {
+    bites += 1;
+    return createBufferSource();
+  };
+  game.element('a-pappa').click();
+  const canvas = game.element('cv');
+  for (let place = 0; place < 400 && !bites; place += 1) {
+    const touch = { pointerType: 'touch', pointerId: 1, clientX: (place % 20) * 15, clientY: Math.floor(place / 20) * 15 };
+    canvas.onpointerdown({ ...touch, type: 'pointerdown' });
+    canvas.onpointerup(touch);
+    for (let frame = 0; frame < 100 && !bites; frame += 1) game.advance(16);
+  }
+  assert.equal(bites, 1);
+  options.onPause();
+  game.advance(LONG_PAUSE);
+  assert.equal(bites, 1);
+  options.onResume();
+  game.advance(500);
+  assert.equal(bites, 3);
+});
+
+test('the title of the race waits for the end of the pause', () => {
+  const { game, options } = openGameWithPackage();
+  enterRoom(game);
+  game.window.Giochi.play('corsa');
+  const title = () => game.element('bq').textContent;
+  assert.equal(title(), 'Tocca per saltare!');
+  for (let frame = 0; frame < 2000 && title() === 'Tocca per saltare!'; frame += 1) game.advance(16);
+  const crash = title();
+  assert.match(crash, /^(Splash!|Ahi, la siepe!|Bum!)$/);
+  options.onPause();
+  game.advance(LONG_PAUSE);
+  assert.equal(title(), crash);
+  options.onResume();
+  game.advance(1000);
+  assert.equal(title(), 'Tocca per saltare!');
+});
+
 test('the photo countdown waits for the end of the pause', () => {
   const { game, options } = openGameWithPackage();
   enterRoom(game);
@@ -331,9 +467,9 @@ test('the padlock starts hidden and has an Italian name', () => {
   assert.match(padlock, / aria-label="Area genitori"/);
 });
 
-test('the page loads the package and then parents.js after the frame', () => {
+test('the page loads the package before the frame, and parents.js last', () => {
   const scripts = [...readSiteFile('index.html').matchAll(/<script src="([^"]+)"/g)].map(([, name]) => name);
-  assert.deepEqual(scripts.slice(-3), ['cornice.js', 'parents-area/parents-area.classic.js', 'parents.js']);
+  assert.deepEqual(scripts.slice(-4), ['game.js', 'parents-area/parents-area.classic.js', 'cornice.js', 'parents.js']);
 });
 
 test('the service worker keeps every loaded file, and each one exists', async () => {
@@ -374,6 +510,6 @@ test('the page for Top Pop Ville loses only the two scripts of the parents area'
   const page = readSiteFile('index.html');
   const copiedPage = removeParentsArea(page);
   assert.doesNotMatch(copiedPage, /<script src="parents/);
-  assert.match(copiedPage, /<script src="cornice\.js"><\/script>\n<\/body>/);
+  assert.match(copiedPage, /<script src="game\.js"><\/script><script src="cornice\.js"><\/script>\n<\/body>/);
   assert.throws(() => removeParentsArea(copiedPage), /site\/index\.html must contain this tag exactly once/);
 });

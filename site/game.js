@@ -55,9 +55,9 @@ let ohAt=-1e9;function ohoh(){const n=performance.now();if(!S.sound||!ac||n-ohAt
 let purrAt=0;const purr=()=>{const n=performance.now();if(n-purrAt<240)return;purrAt=n;tone(92,.2,{type:'sawtooth',v:.05});};
 
 /* ---------- fumetto ---------- */
-let sayT;function say(t,o={}){const el=$('say');clearTimeout(sayT);el.hidden=!t;el.replaceChildren();if(!t)return;el.append(t);
+let saying;function say(t,o={}){const el=$('say'),shown=saying={};el.hidden=!t;el.replaceChildren();if(!t)return;el.append(t);
   if(o.pics){const d=document.createElement('div');o.pics.forEach(([n,on])=>{const i=new Image();i.src=icon(n);i.alt='';if(!on)i.className='off';d.append(i);});el.append(d);}
-  if(o.ms)sayT=setTimeout(()=>{el.hidden=true;},o.ms);}
+  if(o.ms)Incorporato.later(()=>{if(saying===shown)el.hidden=true;},o.ms);}
 
 /* ================= scelta del cucciolo ================= */
 const cards={};
@@ -99,7 +99,7 @@ function size(){const r=cv.getBoundingClientRect();D=Math.min(devicePixelRatio||
 
 function start(){$('app').scrollTop=0;
   audio();M=mine(S.sel);M.name=$('name').value.trim()||M.name;wakeUp(M);M.at=Date.now();save();
-  $('home').hidden=true;$('play').hidden=false;on=true;mode='';now=performance.now();size();Object.assign(A,{x:W/2,tx:W/2,y:0,s:SIZE[level(M.stars)],trick:null,sleep:0,night:0,happy:.8});parts=[];foods=[];ball=null;
+  $('home').hidden=true;$('play').hidden=false;on=true;mode='';now=performance.now()-pausedTime;size();Object.assign(A,{x:W/2,tx:W/2,y:0,s:SIZE[level(M.stars)],trick:null,sleep:0,night:0,happy:.8});parts=[];foods=[];ball=null;
   meters();setMode('');cry();do_('jump');say(`Ciao! Sono ${M.name}. Accarezzami!`,{ms:5000});
 }
 function stop(){setMode('');on=false;M.at=Date.now();save();$('panel').hidden=true;$('play').hidden=true;$('home').hidden=false;choose(S.sel);notifyBreak();}
@@ -145,7 +145,7 @@ function mkFood(f,i){let side=i<2?-1:1,x=W/2+side*Math.min(W*.4,Math.max(W*.24,K
 const meal=t=>say(t||(want.n===1?`Vorrei ${FOOD[want.f][0]}!`:`Vorrei ${NUM[want.n]} ${FOOD[want.f][1]}!`),{pics:Array.from({length:want.n},(_,i)=>[want.f,i>=want.got])});
 function eat(o){foods=foods.filter(f=>f!==o);const p=mouthAt();
   if(o.f!==want.f){do_('no');ohoh();foods.push(mkFood(o.f,o.i));meal(want.n===1?`No, grazie! Vorrei ${FOOD[want.f][0]}.`:`No, grazie! Vorrei ${FOOD[want.f][1]}.`);return;}
-  want.got++;A.chew=now+900;[0,.18,.36].forEach(d=>setTimeout(()=>noise(.09,900,.3),d*1000));tone(500+want.got*90,.18);for(let i=0;i<8;i++)parts.push({k:'c',c:'#ffd9a0',x:p[0],y:p[1],vx:rnd(-120,120),vy:rnd(-160,-20),r:rnd(3,6),t:0,life:.8,a:0});
+  want.got++;A.chew=now+900;[0,.18,.36].forEach(d=>Incorporato.later(()=>noise(.09,900,.3),d*1000));tone(500+want.got*90,.18);for(let i=0;i<8;i++)parts.push({k:'c',c:'#ffd9a0',x:p[0],y:p[1],vx:rnd(-120,120),vy:rnd(-160,-20),r:rnd(3,6),t:0,life:.8,a:0});
   M.fame=clamp(M.fame+.12);meters();
   if(want.got>=want.n){const w=want;meal(NUM[w.got][0].toUpperCase()+NUM[w.got].slice(1)+'!');Q.end=now+1300;}
   else{foods.push(mkFood(o.f,o.i));meal(NUM[want.got][0].toUpperCase()+NUM[want.got].slice(1)+'!');}}
@@ -326,8 +326,8 @@ function draw(clean){
   if(!mouse.on||mode==='vola'||foods.some(f=>f.by))return;
   g.save();g.translate(mh.x,mh.y);if(mode==='bagno'){g.scale(.8,.8);ART.bagno(g);}else if(!mouse.touch){g.scale(.62,.62);Art.hand(g,5);}g.restore();
 }
-let last=0,homeAt=0;
-function frame(t){requestAnimationFrame(frame);if(Incorporato.pausa){last=t;return;}dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;now=t;
+let last=0,homeAt=0,pausedTime=0;
+function frame(t){requestAnimationFrame(frame);if(Incorporato.pausa){pausedTime+=t-(last||t);last=t;return;}dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;now=t-pausedTime;
   if(!on){if(t-homeAt>30){homeAt=t;drawHome(t);}return;}
   size();update();if(on){draw();prova();}}
 $('go').onclick=start;
