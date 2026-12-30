@@ -510,6 +510,6 @@ test('the page for Top Pop Ville loses only the two scripts of the parents area'
   const page = readSiteFile('index.html');
   const copiedPage = removeParentsArea(page);
   assert.doesNotMatch(copiedPage, /<script src="parents/);
-  assert.match(copiedPage, /<script src="game\.js"><\/script><script src="cornice\.js"><\/script>\n<\/body>/);
+  assert.match(copiedPage, /<script src="game\.js"><\/script><script src="cornice\.js"><\/script>\r?\n<\/body>/);
   assert.throws(() => removeParentsArea(copiedPage), /site\/index\.html must contain this tag exactly once/);
 });
