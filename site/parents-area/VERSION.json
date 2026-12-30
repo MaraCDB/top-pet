@@ -1,0 +1,15 @@
+{
+  "name": "parents-area",
+  "version": "1.0.0",
+  "commit": "f6aa479773fa00b050176e2d0e34d25982ba8aaa",
+  "date": "2026-12-30",
+  "files": [
+    "parents-area.classic.js",
+    "bedroom-landscape.webp",
+    "bedroom-portrait.webp",
+    "fredoka.woff2",
+    "LICENSE-fredoka.txt",
+    "LICENSE-nunito.txt",
+    "nunito.woff2"
+  ]
+}
