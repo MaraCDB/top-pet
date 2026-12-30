@@ -8,7 +8,7 @@ import { openGame, readSiteFile } from './game-page.mjs';
 const SITE = new URL('../site/', import.meta.url);
 const LONG_PAUSE = 60_000;
 
-function createPackage({ isApp = false, duringCreation = () => {}, failingStep = '' } = {}) {
+function createPackage({ isApp = false, isAppLaunch = () => isApp, duringCreation = () => {}, failingStep = '' } = {}) {
   const calls = { options: null, launchNames: [], padlocks: [], links: [], breaks: 0, destroyed: 0 };
   const failAt = (step) => {
     if (step === failingStep) throw new Error(`${step} failed`);
@@ -17,7 +17,7 @@ function createPackage({ isApp = false, duringCreation = () => {}, failingStep =
     calls,
     isAppLaunch(name) {
       calls.launchNames.push(name);
-      return isApp;
+      return isAppLaunch(name);
     },
     createParentsArea(options) {
       calls.options = options;
@@ -43,6 +43,16 @@ function openGameWithPackage({ packageSettings, ...settings } = {}) {
   const parentsPackage = createPackage(packageSettings);
   const game = openGame({ parentsPackage, ...settings });
   return { game, calls: parentsPackage.calls, options: parentsPackage.calls.options };
+}
+
+function openGameAt(address) {
+  const tabMarks = new Map();
+  const sessionStorage = { getItem: (key) => tabMarks.get(key) ?? null, setItem: (key, value) => tabMarks.set(key, value) };
+  const location = new URL(address, 'https://game.test/top-pet/');
+  const page = vm.createContext({ document: { baseURI: location.href }, URL, URLSearchParams, location, sessionStorage });
+  vm.runInContext(readSiteFile('parents-area/parents-area.classic.js'), page);
+  const { options } = openGameWithPackage({ packageSettings: { isAppLaunch: page.ParentsArea.isAppLaunch } });
+  return { hasTimer: options.timer, marks: [...tabMarks.keys()] };
 }
 
 function enterRoom(game) {
@@ -109,6 +119,14 @@ test('in the app the package gets the timer and no link to the other games', () 
   const { options } = openGameWithPackage({ packageSettings: { isApp: true } });
   assert.equal(options.timer, true);
   assert.equal(options.links.length, 0);
+});
+
+test('the icon of the installed game turns the timer on, the plain address does not', () => {
+  const manifest = JSON.parse(readSiteFile('manifest.webmanifest'));
+  assert.deepEqual(openGameAt(manifest.start_url), { hasTimer: true, marks: ['top-pet:app'] });
+  assert.deepEqual(openGameAt('./'), { hasTimer: false, marks: [] });
+  assert.equal(manifest.id, './');
+  assert.equal(manifest.scope, './');
 });
 
 test('isMuted follows the sound button', () => {

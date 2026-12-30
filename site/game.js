@@ -17,12 +17,12 @@ const DIPLOMA_HEARTS=100,GROW=[0,30,65],SIZE=[.8,.92,1.04],NEEDS=[['fame','pappa
 /* ---------- memoria: un cucciolo per specie ---------- */
 const KEY='toppet.v1';let S={};if(!Incorporato.attivo)try{S=JSON.parse(localStorage.getItem(KEY));}catch{}
 /* accetta uno stato qualsiasi e lo rende sicuro; le specie e i vestiti sconosciuti restano dentro senza essere mostrati */
-const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d,ogg=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
-function pulisci(r){r=ogg(r);const o={...r,v:1,sel:typeof r.sel==='string'?r.sel:'gatto',sound:r.sound===0||r.sound===false?0:1,age:r.age===3?3:2,wins:{...ogg(r.wins)},best:{...ogg(r.best)},pets:{}};
+const num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d,ogg=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},finiteOnly=v=>Object.fromEntries(Object.entries(ogg(v)).filter(([,n])=>Number.isFinite(n)));
+function pulisci(r){r=ogg(r);const o={...r,v:1,sel:typeof r.sel==='string'?r.sel:'gatto',sound:r.sound===0||r.sound===false?0:1,age:r.age===3?3:2,wins:finiteOnly(r.wins),best:finiteOnly(r.best),pets:Object.create(null)};
   for(const[k,p]of Object.entries(ogg(r.pets))){if(!p||typeof p!=='object')continue;const m={...p};
     if(typeof m.acc==='string'){const w=WEAR.find(a=>a[0]===m.acc);m.acc=w?{[w[3]]:w[0]}:{};}/* prima il vestito era uno solo */
     m.acc=Object.fromEntries(Object.entries(ogg(m.acc)).filter(([q,v])=>SLOTS.includes(q)&&typeof v==='string'));
-    m.name=String(m.name||KINDS[k]?.names[0]||k).slice(0,14);m.col=Math.trunc(num(m.col,0,2,0));m.stars=Math.trunc(num(m.stars,0,1e6,0));m.at=num(m.at,0,8.64e15,0);for(const[n]of NEEDS)m[n]=num(m[n],0,1,.6);o.pets[k]=m;}
+    m.name=String(m.name||(Object.hasOwn(KINDS,k)?KINDS[k].names[0]:k)).slice(0,14);m.col=Math.trunc(num(m.col,0,2,0));m.stars=Math.trunc(num(m.stars,0,1e6,0));m.at=num(m.at,0,8.64e15,0);for(const[n]of NEEDS)m[n]=num(m[n],0,1,.6);o.pets[k]=m;}
   if(!ids.includes(o.sel))o.sel=ids[0]||'gatto';return o;}
 S=pulisci(S);
 const save=()=>{if(Incorporato.attivo)return Incorporato.salva(S);try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch{return false;}};

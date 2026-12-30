@@ -1,7 +1,7 @@
 /* Uso senza rete. Si gioca con la copia salvata; se c'è una versione nuova si scarica
    in sottofondo e vale dall'apertura successiva.
    I giochi del Lab condividono il dominio: qui si toccano solo le copie "top-pet-". */
-const CACHE = 'top-pet-2';
+const CACHE = 'top-pet-3';
 const FILES = ['./', 'index.html', 'incorporato.js', 'pet.js', 'azione.js', 'giochi.js', 'game.js', 'cornice.js', 'parents.js', 'manifest.webmanifest',
   'parents-area/parents-area.classic.js', 'parents-area/bedroom-portrait.webp', 'parents-area/bedroom-landscape.webp',
   'parents-area/fredoka.woff2', 'parents-area/nunito.woff2',
@@ -26,7 +26,7 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.open(CACHE).then(async cache => {
     const saved = await cache.match(request, { ignoreSearch: true });
     const fresh = fetch(request, { cache: 'no-cache' }).then(async response => {
-      if (response.ok) await cache.put(request, response.clone());
+      if (response.ok) await cache.put(request.url.split('?')[0], response.clone());
       return response;
     });
     if (!saved) return fresh;

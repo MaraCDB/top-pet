@@ -158,7 +158,7 @@ function createKeyEvent(type, { key, repeat = false, isTrusted = false }) {
 }
 
 /** Loads the real files of the game, in the order of the page, on a small imitation of the browser. */
-export function openGame({ embedded = false, mouseWidth = 0, parentsPackage } = {}) {
+export function openGame({ embedded = false, mouseWidth = 0, parentsPackage, saved } = {}) {
   const clock = createClock();
   const pageElements = new Map();
   const createdElements = [];
@@ -174,6 +174,7 @@ export function openGame({ embedded = false, mouseWidth = 0, parentsPackage } = 
     return pageElements.get(id);
   };
   const storage = createStorage();
+  if (saved) storage.setItem('toppet.v1', saved);
   Object.assign(document, {
     hidden: false,
     body: new FakeElement(),

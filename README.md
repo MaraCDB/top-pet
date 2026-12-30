@@ -20,7 +20,12 @@ Indirizzo: https://lab.maramelchiori.it/top-pet/
 
 Il premio sono i cuori e non le stelle, perché in Top Pop Ville le stelle indicano l'amicizia con un abitante. Nel codice e nei salvataggi il campo si chiama ancora `stars`.
 
-Nessun account, nessuna pubblicità, nessun dato inviato. I salvataggi stanno nel browser, sotto la chiave `toppet.v1`.
+Nessun account, nessuna pubblicità, nessun dato inviato. I dati salvati stanno nel browser, sotto queste chiavi:
+
+- `toppet.v1`: i salvataggi del gioco;
+- `toppet.cornice`: la cornice scelta al computer;
+- `top-pet:parents`, solo con `?app=1`: il timer dell'area genitori;
+- `top-pet:app`, solo con `?app=1`: ricorda che il gioco è stato aperto come app. È in `sessionStorage` e sparisce quando si chiude la scheda; le altre sono in `localStorage`.
 
 ## Struttura
 
@@ -60,7 +65,7 @@ node --test
 
 Il lucchetto nella home si apre tenendolo premuto per 2 secondi e chiede una moltiplicazione. La stessa domanda compare prima di "Torna al Lab". Il tasto "Indietro" del browser o del telefono, invece, fa uscire dal gioco senza la domanda, perché non si può bloccare in modo affidabile.
 
-Il timer del tempo di gioco c'è solo nell'app, che apre il gioco con `?app=1`. Per provarlo in locale basta aggiungere `?app=1` all'indirizzo: vale finché la scheda del browser resta aperta.
+Il timer del tempo di gioco c'è solo quando il gioco si apre con `?app=1`. Lo fanno l'app e l'icona del gioco installato dal sito (`start_url` in `site/manifest.webmanifest`). Chi apre l'indirizzo normale nel browser non ha il timer. Per provarlo in locale basta aggiungere `?app=1` all'indirizzo: vale finché la scheda del browser resta aperta.
 
 Dentro Top Pop Ville l'area genitori non c'è: lo script di copia la lascia fuori.
 
