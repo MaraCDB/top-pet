@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { isCopied, removeParentsArea } from '../integrazione/embedded-copy.mjs';
-import { openGame, readSiteFile } from './game-page.mjs';
+import { enterRoom, isMessageVisible, openGame, playQuiz, readMessage, readSiteFile, winQuiz } from './game-page.mjs';
 
 const SITE = new URL('../site/', import.meta.url);
 const LONG_PAUSE = 60_000;
@@ -53,39 +53,6 @@ function openGameAt(address) {
   vm.runInContext(readSiteFile('parents-area/parents-area.classic.js'), page);
   const { options } = openGameWithPackage({ packageSettings: { isAppLaunch: page.ParentsArea.isAppLaunch } });
   return { hasTimer: options.timer, marks: [...tabMarks.keys()] };
-}
-
-function enterRoom(game) {
-  game.element('go').click();
-  game.advance(100);
-}
-
-function playQuiz(game) {
-  let question = 0;
-  game.window.Giochi.QUIZ.inglese = () => {
-    question += 1;
-    return { id: question, q: `Domanda ${question}`, o: [{ h: 'no' }, { h: 'yes', ok: true }] };
-  };
-  game.window.Giochi.play('inglese');
-}
-
-function winQuiz(game) {
-  playQuiz(game);
-  for (let answer = 0; answer < 4; answer += 1) {
-    game.element('c-1').click();
-    game.advance(1700);
-  }
-  game.element('c-1').click();
-  for (let frame = 0; frame < 200 && !isMessageVisible(game); frame += 1) game.advance(16);
-  assert.equal(isMessageVisible(game), true);
-}
-
-function isMessageVisible(game) {
-  return !game.element('say').hidden;
-}
-
-function readMessage(game) {
-  return game.element('say').children[0];
 }
 
 function assertFirstRequestIsOnTime(game) {

@@ -119,7 +119,10 @@ const mouthAt=()=>at(0,-140);
 function do_(n,ms){A.trick={n,t:now,ms:ms||{jump:600,spin:900,flip:900,dance:1900,five:1300,no:800,shake:1100,yes:700}[n]};}
 const heart=(x,y,n=1,k='cuore')=>{for(let i=0;i<n;i++)parts.push({k,x:x+rnd(-20,20),y:y+rnd(-10,10),vx:rnd(-40,40),vy:rnd(-150,-70),r:rnd(12,22),t:0,life:1.3,a:rnd(-.4,.4)});};
 function party(big){big?tada(true):bip();for(let i=0;i<60;i++)parts.push({k:'c',c:pick(['#ffd045','#16918d','#ff4f7a','#8fa8ff','#fff']),x:W/2+rnd(-W*.3,W*.3),y:-10,vx:rnd(-60,60),vy:rnd(80,260),r:rnd(5,10),t:rnd(-.5,0),life:3,a:rnd(0,6)});}
-function reward(need,text,big){const was=level(M.stars),w=WEAR.filter(a=>a[2]<=M.stars).length;M[need]=1;M.gioia=clamp(M.gioia+.12);M.stars++;M.at=Date.now();save();meters();party(big);do_('jump');A.happy=1;
+const MAX_CUDDLES=5,BORED_MS=4000,BORED_EVERY=10000,cuddles={};let boredAt=0;
+function cuddle(){const given=(cuddles[S.sel]||0)+1;reward('gioia','Che belle coccole!');cuddles[S.sel]=given;}
+function sayBored(){if(now<boredAt||!$('say').hidden)return;boredAt=now+BORED_EVERY;Q.idle=Math.max(Q.idle,now+BORED_MS);say('Mi sto annoiando, giochiamo?',{ms:BORED_MS});}
+function reward(need,text,big){cuddles[S.sel]=0;const was=level(M.stars),w=WEAR.filter(a=>a[2]<=M.stars).length;M[need]=1;M.gioia=clamp(M.gioia+.12);M.stars++;M.at=Date.now();save();meters();party(big);do_('jump');A.happy=1;
   const p=at(0,-180);heart(p[0],p[1],6);
   if(level(M.stars)>was)text=`Evviva, sono cresciuto! ${text}`;else if(WEAR.filter(a=>a[2]<=M.stars).length>w){text+=' C’è un vestito nuovo!';$('a-vestiti').classList.add('call');}
   setMode('');say(text,{ms:5500});}
@@ -166,7 +169,7 @@ const foam=(x,y,n)=>{for(let i=0;i<n;i++)parts.push({k:'b',x:x+rnd(-24,24),y:y+r
 const TRICK=['jump','spin','dance','flip','five'];
 Giochi.init({S,save,tone,open:()=>openPanel(),close:()=>closePanel(),enter:()=>{setMode('gioco');},leave:()=>{setMode('');tone(400,.1,{to:300});notifyBreak();},hide:v=>{A.hide=v;},who:()=>({k:S.sel,col:M.col,acc:M.acc,key:JSON.stringify(M.acc)}),
   good(n){tada();do_(TRICK[(n-1)%5]);A.happy=1;const p=at(0,-190);if(!A.hide)heart(p[0],p[1],3);},bad(){do_('no');ohoh();},tada:bip,quick(ok,row){if(ok){tone(620+Math.min(row,8)*70,.16,{to:900+Math.min(row,8)*90});do_('jump',360);A.happy=1;}else{ohoh();do_('no');}},
-  finish(star){const w=WEAR.filter(a=>a[2]<=M.stars).length;if(star){M.stars++;M.gioia=clamp(M.gioia+.3);if(WEAR.filter(a=>a[2]<=M.stars).length>w)$('a-vestiti').classList.add('call');party(true);do_('dance');}else tone(440,.3,{to:300});save();meters();},
+  finish(star){cuddles[S.sel]=0;const w=WEAR.filter(a=>a[2]<=M.stars).length;if(star){M.stars++;M.gioia=clamp(M.gioia+.3);if(WEAR.filter(a=>a[2]<=M.stars).length>w)$('a-vestiti').classList.add('call');party(true);do_('dance');}else tone(440,.3,{to:300});save();meters();},
   sing(){do_('yes',300);A.chew=now+320;},won(t){save();reward('gioia',t,true);notifyBreak();}});
 function openPanel(){$('panel').hidden=false;}
 const closePanel=()=>{$('panel').hidden=true;};
@@ -219,7 +222,7 @@ function update(){
   A.happy=lerp(A.happy,M.gioia>.6?.5:.25,dt*.5);A.sad=!mode&&Math.min(M.fame,M.sonno,M.pulito,M.gioia)<.2;
   /* carezze */
   if(mode===''||mode==='nanna'||mode==='gioco'){for(const h of C)if(h.in){A.stroke+=Math.min(h.d,60)/k;A.strokeAt=now;A.happy=1;if(mode!=='nanna')purr();
-      if(A.stroke>90){A.stroke=0;heart(h.x,h.y);Q.love=(Q.love||0)+1;M.gioia=clamp(M.gioia+.015);if(mode==='nanna')M.sonno=clamp(M.sonno+.02);if(!mode&&Q.love===14){reward('gioia','Che belle coccole!');}}}}
+      if(A.stroke>90){A.stroke=0;if(!mode&&cuddles[S.sel]>=MAX_CUDDLES){sayBored();continue;}heart(h.x,h.y);Q.love=(Q.love||0)+1;M.gioia=clamp(M.gioia+.015);if(mode==='nanna')M.sonno=clamp(M.sonno+.02);if(!mode&&Q.love===14)cuddle();}}}
   const petted=now-A.strokeAt<500;
   /* movimento e sguardo */
   let tx=mode==='gioco'&&!tall?W*.155:W/2;const lead=C.find(h=>!h.inn)||C[0];

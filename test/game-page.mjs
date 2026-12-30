@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -243,4 +244,42 @@ export function openGame({ embedded = false, mouseWidth = 0, parentsPackage, sav
     },
     release: (key) => window.dispatchEvent(createKeyEvent('keyup', { key, isTrusted: true })),
   };
+}
+
+/** Enters the room of the chosen pet from the home. */
+export function enterRoom(game) {
+  game.element('go').click();
+  game.advance(100);
+}
+
+/** Opens a quiz whose second answer is always the right one. */
+export function playQuiz(game) {
+  let question = 0;
+  game.window.Giochi.QUIZ.inglese = () => {
+    question += 1;
+    return { id: question, q: `Domanda ${question}`, o: [{ h: 'no' }, { h: 'yes', ok: true }] };
+  };
+  game.window.Giochi.play('inglese');
+}
+
+/** Plays that quiz to the end, up to the message in the room. */
+export function winQuiz(game) {
+  playQuiz(game);
+  for (let answer = 0; answer < 4; answer += 1) {
+    game.element('c-1').click();
+    game.advance(1700);
+  }
+  game.element('c-1').click();
+  for (let frame = 0; frame < 200 && !isMessageVisible(game); frame += 1) game.advance(16);
+  assert.equal(isMessageVisible(game), true);
+}
+
+/** Tells whether the pet is saying something. */
+export function isMessageVisible(game) {
+  return !game.element('say').hidden;
+}
+
+/** Returns the last words of the pet. */
+export function readMessage(game) {
+  return game.element('say').children[0];
 }
