@@ -69,9 +69,6 @@ class FakeElement extends EventTarget {
   get firstChild() {
     return (this.children[0] ??= new FakeElement());
   }
-  get lastChild() {
-    return this.firstChild;
-  }
   getContext() {
     return createCanvasContext();
   }
@@ -109,8 +106,8 @@ class FakeElement extends EventTarget {
   }
 }
 
-function createStorage(initialValues) {
-  const values = new Map(Object.entries(initialValues));
+function createStorage() {
+  const values = new Map();
   return {
     isBroken: false,
     getItem: (key) => values.get(key) ?? null,
@@ -161,7 +158,7 @@ function createKeyEvent(type, { key, repeat = false, isTrusted = false }) {
 }
 
 /** Loads the real files of the game, in the order of the page, on a small imitation of the browser. */
-export function openGame({ embedded = false, framed = false, saved = {}, parentsPackage } = {}) {
+export function openGame({ embedded = false, framed = false, parentsPackage } = {}) {
   const clock = createClock();
   const pageElements = new Map();
   const createdElements = [];
@@ -176,12 +173,12 @@ export function openGame({ embedded = false, framed = false, saved = {}, parents
     if (!pageElements.has(id)) pageElements.set(id, new FakeElement(id));
     return pageElements.get(id);
   };
-  const storage = createStorage(saved);
+  const storage = createStorage();
   Object.assign(document, {
     hidden: false,
     body: new FakeElement(),
     documentElement: new FakeElement(),
-    fonts: { ready: Promise.resolve(), load: () => Promise.resolve() },
+    fonts: { load: () => Promise.resolve() },
     fullscreenEnabled: true,
     fullscreenElement: null,
     getElementById: getElement,
@@ -202,7 +199,6 @@ export function openGame({ embedded = false, framed = false, saved = {}, parents
     location: { hash: embedded ? '#incorporato' : '', protocol: 'https:', origin: 'https://game.test', search: '' },
     navigator: {},
     localStorage: storage,
-    sessionStorage: createStorage({}),
     performance: { now: clock.now },
     setTimeout: clock.schedule,
     clearTimeout: clock.cancel,
@@ -219,9 +215,6 @@ export function openGame({ embedded = false, framed = false, saved = {}, parents
     },
     Image: function () {
       return new FakeElement();
-    },
-    ResizeObserver: class {
-      observe() {}
     },
     Path2D: function () {
       return createCanvasContext();
@@ -243,8 +236,8 @@ export function openGame({ embedded = false, framed = false, saved = {}, parents
     audioContexts,
     element: getElement,
     advance: clock.advance,
-    press: (key, options = {}) => {
-      const event = createKeyEvent('keydown', { key, isTrusted: true, ...options });
+    press: (key) => {
+      const event = createKeyEvent('keydown', { key, isTrusted: true });
       window.dispatchEvent(event);
       return event;
     },

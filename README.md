@@ -60,7 +60,7 @@ node --test
 
 Il lucchetto nella home si apre tenendolo premuto per 2 secondi e chiede una moltiplicazione. La stessa domanda compare prima di "Torna al Lab".
 
-Il timer del tempo di gioco c'è solo nell'app, che apre il gioco con `?app=1`. Per provarlo in locale basta aggiungere `?app=1` all'indirizzo.
+Il timer del tempo di gioco c'è solo nell'app, che apre il gioco con `?app=1`. Per provarlo in locale basta aggiungere `?app=1` all'indirizzo: vale finché la scheda del browser resta aperta.
 
 Dentro Top Pop Ville l'area genitori non c'è: lo script di copia la lascia fuori.
 
