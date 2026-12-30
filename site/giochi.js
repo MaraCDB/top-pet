@@ -80,7 +80,7 @@ const QUIZ={
 const LIST=[['gelato','Gelato al volo'],['traccia','Segui la strada'],['corsa','Corsa'],['labirinto','Labirinto'],['memory','Memory'],['musica','Musica'],['nascondino','Nascondino'],['inglese','Inglese'],['orologio','Orologio'],['forme','Forme'],['ombre','Ombre'],['riciclo','Ricicla']];
 const LISTA=()=>LIST.filter(x=>Catalogo.ok('giochi',x[0]));
 let api,G=null,run=0;
-const later=(f,ms)=>{const r=run;setTimeout(()=>{if(r===run&&G)f();},ms);};
+const later=(f,ms)=>{const r=run;Incorporato.later(()=>{if(r===run&&G)f();},ms);};
 function menu(){const L=Math.max(2,api.S.age||2),w=api.S.wins||={};
   $('card').className='wide';$('card').innerHTML=`<h2>A che cosa giochiamo?</h2><div class="eta" role="group" aria-label="Età">${['7-9','10+'].map((t,i)=>`<button id="eta-${i+2}" aria-pressed="${L===i+2}">${t} anni</button>`).join('')}</div>${Catalogo.ok('giochi','lampo')?`<button class="sfida" id="g-lampo">${pic('lampo')}<span><b>Sfida lampo</b>60 secondi, domande a sorpresa</span><em>${api.S.best?.[L]?`Record ${api.S.best[L]}`:'Nuova!'}</em></button>`:''}<div class="tiles">${LISTA().map(([k,n])=>`<button id="g-${k}">${pic(k)}<span>${n}</span>${w[k+L]?`<em aria-label="Vinto ${w[k+L]} volte">${pic('cuore')}${w[k+L]}</em>`:''}</button>`).join('')}</div><div class="r"><button class="btn" id="gNo">Chiudi</button></div>`;
   for(const i of[2,3])$('eta-'+i).onclick=()=>{api.S.age=i;api.save();menu();};for(const[k]of[...(Catalogo.ok('giochi','lampo')?[['lampo']]:[]),...LISTA()])$('g-'+k).onclick=()=>{api.close();play(k);};$('gNo').onclick=api.close;api.open();}
@@ -88,8 +88,8 @@ function play(id){parole();run++;Azione.stop();$('bc').hidden=false;api.enter();
   if(Azione.GIOCHI[id])return azione(id,L);if(id==='lampo')return lampo(L);if(id==='memory')return memory(L);if(id==='musica')return musica(L);ask();}
 function dots(){$('bd').innerHTML=Array.from({length:G.tot},(_,i)=>`<img src="${icon('cuore')}" alt="" class="${i<G.r?'':'off'}">`).join('');$('bd').ariaLabel=`${G.r} su ${G.tot}`;}
 /* la domanda in alto; esito della risposta scritto al suo posto per un attimo */
-function head(q){clearTimeout(G.t);G.q=q;$('bq').className='';$('bq').textContent=q;$('bAgain').hidden=!G.again;dots();}
-function note(t,c,ms){clearTimeout(G.t);$('bq').className=c;$('bq').textContent=t;if(ms)G.t=setTimeout(()=>{if(G){$('bq').className='';$('bq').textContent=G.q;}},ms);}
+function head(q){G.note=null;G.q=q;$('bq').className='';$('bq').textContent=q;$('bAgain').hidden=!G.again;dots();}
+function note(t,c,ms){const shown=G.note={};$('bq').className=c;$('bq').textContent=t;if(ms)later(()=>{if(G.note===shown){$('bq').className='';$('bq').textContent=G.q;}},ms);}
 function win(){const w=api.S.wins||={},k=G.id+G.L;w[k]=(w[k]||0)+1;api.won('Ce l’abbiamo fatta! Che bella squadra!');}
 function good(dopo){G.r++;dots();api.good(G.r);note(dopo||pick(['Esatto!','Giusto!','Perfetto!']),'si',G.id==='memory'?1300:0);}
 function bad(){G.miss=(G.miss||0)+1;api.bad();note(pick(['Riprova!','Quasi, riprova!']),'ma',1100);}
@@ -123,7 +123,7 @@ function lampo(L){let left=DURATA,score=0,errors=0,row=0,best=0,bag=[],last='',l
   let n=3;const via=()=>{if(n){$('bv').innerHTML=`<b class="conto">${n}</b>`;api.tone(440,.1);n--;later(via,650);return;}api.tone(880,.25);prev=performance.now();next();tick();};
   show();title('Se sbagli perdi 3 secondi!');via();}
 /* da tastiera i tasti 1-9 scelgono la risposta */
-addEventListener('keydown',e=>{if(G&&!e.repeat&&/^[1-9]$/.test(e.key))$('c-'+(e.key-1))?.click();});
+addEventListener('keydown',e=>{if(G&&!Incorporato.pausa&&!e.repeat&&/^[1-9]$/.test(e.key))$('c-'+(e.key-1))?.click();});
 function memory(L){const n=6,W=mix(WORDS).slice(0,n);G.tot=n;let up=[],lock=false;
   const cards=mix(W.flatMap(w=>[{w,h:pic(w[1])},{w,h:L===3?`<b class="p">${w[2]}</b>`:pic(w[1])}]));$('board').className='solo mem n'+n*2;$('bv').hidden=true;$('bv').innerHTML='';
   $('bc').replaceChildren(...cards.map((c,i)=>{const b=document.createElement('button');b.id='c-'+i;b.ariaLabel='Carta '+(i+1);const flip=o=>{b.className=o?'su':'';b.innerHTML=o?c.h:pic('zampa');};flip(false);b.onclick=()=>{if(lock||b.className)return;flip(true);api.tone(600,.08);up.push({b,c,flip});if(up.length<2)return;const[x,y]=up;up=[];
@@ -135,6 +135,6 @@ function musica(L){const N=[392,494,587,784],col=['#e8384f','#ffd045','#16918d',
   const hit=(k,d)=>{api.tone(N[k],d,{type:'triangle',v:.2});api.sing();const b=$('c-'+k);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),d*900);};
   const show=()=>{listen=false;i=0;const gap=L===3?430:580;head('Guarda, ascolta e ripeti!');seq.forEach((k,j)=>later(()=>hit(k,.36),500+j*gap));later(()=>{listen=true;head('Tocca a te!');},600+seq.length*gap);};
   G.again=show;for(let k=0;k<from;k++)seq.push(rint(0,3));head('Guarda, ascolta e ripeti!');later(show,1500);}
-function stop(){run++;Azione.stop();clearTimeout(G?.t);G=null;$('board').hidden=true;api?.hide(false);}
+function stop(){run++;Azione.stop();G=null;$('board').hidden=true;api?.hide(false);}
 window.Giochi={elenco:['lampo',...LIST.map(x=>x[0])],stato(s){api.S=s;},init(a){api=a;$('bAgain').innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.4M17 2.5v5h-5" fill="none" stroke="#23264d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';$('bAgain').onclick=()=>{if(!G)return;G.again?.();};$('bX').onclick=()=>api.leave();},menu,stop,play,QUIZ,get G(){return G;}};
 }

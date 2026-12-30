@@ -204,8 +204,10 @@ function run(id,cv,E){stop();const g=cv.getContext('2d'),V={W:300,H:300,t:0},me=
   const end=E.end;let finito=false;E.end=o=>{finito=true;end(o);};const G=me.G=GIOCHI[id](E,V);me.V=V;
   const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
   cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch{}G.down?.(at(e));};cv.onpointermove=e=>G.move?.(at(e));cv.onpointerup=cv.onpointercancel=()=>G.up?.();
-  const key=on=>e=>{if(!/^Arrow|^ $/.test(e.key))return;e.preventDefault();if(on&&e.repeat)return;G.key?.(e.key,on);};me.kd=key(true);me.ku=key(false);addEventListener('keydown',me.kd);addEventListener('keyup',me.ku);
+  const key=on=>e=>{if(!/^Arrow|^ $/.test(e.key))return;const paused=Incorporato.pausa;if(!paused)e.preventDefault();if(on&&(paused||e.repeat))return;G.key?.(e.key,on);};me.kd=key(true);me.ku=key(false);addEventListener('keydown',me.kd);addEventListener('keyup',me.ku);
   const loop=t=>{if(attivo!==me||finito)return;requestAnimationFrame(loop);if(Incorporato.pausa){last=t;return;}const dt=clamp((t-last)/1000,.001,.034);last=t;V.t+=dt;size();G.step(dt);if(!finito){g.lineCap=g.lineJoin='round';G.draw(g);}};requestAnimationFrame(t=>{last=t;loop(t);});}
 function stop(){if(!attivo)return;removeEventListener('keydown',attivo.kd);removeEventListener('keyup',attivo.ku);attivo=null;}
-window.Azione={GIOCHI,run,stop,get cur(){return attivo;}};
+/** Releases every key of the running game, as if the player had lifted all the fingers. */
+function releaseKeys(){for(const k of['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '])attivo?.G.key?.(k,false);}
+window.Azione={GIOCHI,run,stop,releaseKeys,get cur(){return attivo;}};
 }

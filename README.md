@@ -33,9 +33,13 @@ Nessun account, nessuna pubblicità, nessun dato inviato. I salvataggi stanno ne
 | `site/cornice.js` | cornici al computer e tasti della console |
 | `site/incorporato.js` | collegamento con il gioco che lo ospita |
 | `site/game.js` | stato, bisogni, attività, suoni |
+| `site/parents.js` | collegamento con l'area genitori |
+| `site/parents-area/` | area genitori, copiata dal progetto `parents-area`: non si modifica qui |
 | `site/sw.js` | uso senza rete |
 | `assets/` | logo |
 | `integrazione/` | protocollo, ponte per Top Pop Ville, script di copia, pagina di prova e prompt |
+| `parents-area.json` | dove va la copia dell'area genitori |
+| `test/` | prove automatiche |
 | `publish.json` | scheda per lo scaffale del Lab |
 
 È un sito statico, senza build né dipendenze.
@@ -45,6 +49,28 @@ Nessun account, nessuna pubblicità, nessun dato inviato. I salvataggi stanno ne
 ```
 npx serve site
 ```
+
+Per eseguire le prove automatiche, dalla cartella principale (serve Node 22):
+
+```
+node --test
+```
+
+## Area genitori
+
+Il lucchetto nella home si apre tenendolo premuto per 2 secondi e chiede una moltiplicazione. La stessa domanda compare prima di "Torna al Lab".
+
+Il timer del tempo di gioco c'è solo nell'app, che apre il gioco con `?app=1`. Per provarlo in locale basta aggiungere `?app=1` all'indirizzo.
+
+Dentro Top Pop Ville l'area genitori non c'è: lo script di copia la lascia fuori.
+
+Per aggiornare la copia, dalla cartella del progetto `parents-area`:
+
+```
+node sync.mjs ../top-pet
+```
+
+Poi controllare che i file usati dal gioco siano in `FILES` in `site/sw.js`, aumentare il numero in `CACHE` e fare il commit.
 
 ## Aggiungere un animale al Lab
 

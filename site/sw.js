@@ -1,8 +1,10 @@
 /* Uso senza rete. Si gioca con la copia salvata; se c'è una versione nuova si scarica
    in sottofondo e vale dall'apertura successiva.
    I giochi del Lab condividono il dominio: qui si toccano solo le copie "top-pet-". */
-const CACHE = 'top-pet-1';
-const FILES = ['./', 'index.html', 'incorporato.js', 'pet.js', 'azione.js', 'giochi.js', 'game.js', 'cornice.js', 'manifest.webmanifest',
+const CACHE = 'top-pet-2';
+const FILES = ['./', 'index.html', 'incorporato.js', 'pet.js', 'azione.js', 'giochi.js', 'game.js', 'cornice.js', 'parents.js', 'manifest.webmanifest',
+  'parents-area/parents-area.classic.js', 'parents-area/bedroom-portrait.webp', 'parents-area/bedroom-landscape.webp',
+  'parents-area/fredoka.woff2', 'parents-area/nunito.woff2',
   'font/bagel-fat-one.woff2', 'font/lexend.woff2', 'img/logo.webp', 'img/prato-verticale.webp', 'img/prato-orizzontale.webp',
   'icone/icona-192.png', 'icone/icona-512.png', 'icone/icona-maschera-512.png'];
 

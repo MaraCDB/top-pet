@@ -25,7 +25,7 @@ function pulisci(r){r=ogg(r);const o={...r,v:1,sel:typeof r.sel==='string'?r.sel
     m.name=String(m.name||KINDS[k]?.names[0]||k).slice(0,14);m.col=Math.trunc(num(m.col,0,2,0));m.stars=Math.trunc(num(m.stars,0,1e6,0));m.at=num(m.at,0,8.64e15,0);for(const[n]of NEEDS)m[n]=num(m[n],0,1,.6);o.pets[k]=m;}
   if(!ids.includes(o.sel))o.sel=ids[0]||'gatto';return o;}
 S=pulisci(S);
-const save=()=>{if(Incorporato.attivo)return Incorporato.salva(S);try{localStorage.setItem(KEY,JSON.stringify(S));}catch{}};
+const save=()=>{if(Incorporato.attivo)return Incorporato.salva(S);try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch{return false;}};
 const mine=k=>S.pets[k]??={name:KINDS[k].names[0],col:0,stars:0,acc:{},fame:.6,pulito:.55,sonno:.8,gioia:.6,at:0};
 /* mentre il gioco è chiuso i bisogni calano piano e si fermano: il cucciolo aspetta, non si ammala mai */
 function wakeUp(m){const h=m.at?(Date.now()-m.at)/36e5:0;for(const[n]of NEEDS)m[n]=Math.max(Math.min(m[n],.25),m[n]-h*.06);m.sonno=m.at?Math.min(1,m.sonno+h*.12):m.sonno;}
@@ -102,7 +102,7 @@ function start(){$('app').scrollTop=0;
   $('home').hidden=true;$('play').hidden=false;on=true;mode='';now=performance.now();size();Object.assign(A,{x:W/2,tx:W/2,y:0,s:SIZE[level(M.stars)],trick:null,sleep:0,night:0,happy:.8});parts=[];foods=[];ball=null;
   meters();setMode('');cry();do_('jump');say(`Ciao! Sono ${M.name}. Accarezzami!`,{ms:5000});
 }
-function stop(){setMode('');on=false;M.at=Date.now();save();$('panel').hidden=true;$('play').hidden=true;$('home').hidden=false;choose(S.sel);}
+function stop(){setMode('');on=false;M.at=Date.now();save();$('panel').hidden=true;$('play').hidden=true;$('home').hidden=false;choose(S.sel);notifyBreak();}
 /* ---------- mouse o dito ---------- */
 const mh={x:0,y:0,px:0,py:0,vx:0,vy:0,size:60};
 cv.onpointermove=cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;
@@ -164,10 +164,10 @@ const foam=(x,y,n)=>{for(let i=0;i<n;i++)parts.push({k:'b',x:x+rnd(-24,24),y:y+r
 
 /* ---------- vestiti e foto ---------- */
 const TRICK=['jump','spin','dance','flip','five'];
-Giochi.init({S,save,tone,open:()=>openPanel(),close:()=>closePanel(),enter:()=>{setMode('gioco');},leave:()=>{setMode('');tone(400,.1,{to:300});},hide:v=>{A.hide=v;},who:()=>({k:S.sel,col:M.col,acc:M.acc,key:JSON.stringify(M.acc)}),
+Giochi.init({S,save,tone,open:()=>openPanel(),close:()=>closePanel(),enter:()=>{setMode('gioco');},leave:()=>{setMode('');tone(400,.1,{to:300});notifyBreak();},hide:v=>{A.hide=v;},who:()=>({k:S.sel,col:M.col,acc:M.acc,key:JSON.stringify(M.acc)}),
   good(n){tada();do_(TRICK[(n-1)%5]);A.happy=1;const p=at(0,-190);if(!A.hide)heart(p[0],p[1],3);},bad(){do_('no');ohoh();},tada:bip,quick(ok,row){if(ok){tone(620+Math.min(row,8)*70,.16,{to:900+Math.min(row,8)*90});do_('jump',360);A.happy=1;}else{ohoh();do_('no');}},
   finish(star){const w=WEAR.filter(a=>a[2]<=M.stars).length;if(star){M.stars++;M.gioia=clamp(M.gioia+.3);if(WEAR.filter(a=>a[2]<=M.stars).length>w)$('a-vestiti').classList.add('call');party(true);do_('dance');}else tone(440,.3,{to:300});save();meters();},
-  sing(){do_('yes',300);A.chew=now+320;},won(t){save();reward('gioia',t,true);}});
+  sing(){do_('yes',300);A.chew=now+320;},won(t){save();reward('gioia',t,true);notifyBreak();}});
 function openPanel(){$('panel').hidden=false;}
 const closePanel=()=>{$('panel').hidden=true;};
 const SCHEDE=[['completi','Travestimenti'],['testa','Testa'],['occhi','Occhi'],['corpo','Corpo'],['mano','In mano']];let scheda='completi';
@@ -186,7 +186,7 @@ function griglia(){const pieno=k=>k==='completi'?COMPLETI.some(c=>Object.values(
 function prova(){const c=$('wPrev');if(!c||$('panel').hidden)return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(!w)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
   const q=c.getContext('2d'),s=Math.min(w/290,h/400),t=now/1000;q.clearRect(0,0,w,h);q.save();q.translate(w/2,h-18*s);q.scale(s,s);q.fillStyle='rgba(35,38,77,.2)';ell(q,0,0,84,12);q.fill();pet(q,S.sel,KINDS[S.sel].pal[M.col],{t,happy:.7,blink:t%4<.12,armL:.35+Math.sin(t*2)*.08,armR:.35-Math.sin(t*2)*.08,look:{x:Math.sin(t*.8)*.5,y:0},acc:M.acc});q.restore();}
 let shooting=false;
-function photo(){if(shooting)return;shooting=true;setMode('');A.happy=1;let n=3;const step=()=>{if(!on){shooting=false;return;}if(n){say(String(n));tone(500,.12);n--;setTimeout(step,1000);return;}
+function photo(){if(shooting)return;shooting=true;setMode('');A.happy=1;let n=3;const step=()=>{if(!on){shooting=false;return;}if(n){say(String(n));tone(500,.12);n--;Incorporato.later(step,1000);return;}
     say('');draw(true);const u=cv.toDataURL('image/jpeg',.9);shooting=false;$('flash').className='';void $('flash').offsetWidth;$('flash').className='on';noise(.12,2500,.4);
     showPicture(u,{alt:`La tua foto con ${KINDS[S.sel].art}`,filename:'foto-top-pet.jpg',save:'Salva la foto',saved:'Salvata',failed:'Non salvata, riprova'});};
   step();}
@@ -331,7 +331,10 @@ function frame(t){requestAnimationFrame(frame);if(Incorporato.pausa){last=t;retu
   if(!on){if(t-homeAt>30){homeAt=t;drawHome(t);}return;}
   size();update();if(on){draw();prova();}}
 $('go').onclick=start;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(M){M.at=Date.now();save();}}});
+const saveNow=()=>{if(M)M.at=Date.now();return save();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&M)saveNow();});
+/** What the parents area needs from the game. `saveNow` returns false when the data could not be written. */
+let notifyBreak=()=>{};window.TopPet={saveNow,isMuted:()=>!S.sound,isAtBreak:()=>!on||(!mode&&!shooting&&$('panel').hidden),onBreak(f){notifyBreak=f;},suspendSound(){ac?.suspend();},resumeSound(){ac?.resume();}};
 if(!Incorporato.attivo){buildHome();requestAnimationFrame(frame);}
 else{let girando=false;$('bCasa').hidden=false;$('bCasa').onclick=()=>Incorporato.chiudi();
   Incorporato.pronto({stato:()=>S,ferma(){if(on)stop();else save();},

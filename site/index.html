@@ -30,6 +30,9 @@ html:not(.incorporato) body:not(.console) #app{height:min(calc(100vh - 76px),860
 .scelta #cambia{position:fixed;top:12px;right:16px;display:flex;gap:6px;z-index:5}#cambia button{display:flex;align-items:center;gap:8px;background:#ffdf85;border-radius:12px;padding:8px 14px;font-size:15px;min-height:44px}#cambia svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#cambia [aria-pressed=true]{background:var(--ink);color:#fff}
 #lab{position:fixed;top:12px;left:16px;z-index:5;min-height:44px;padding:12px 16px;font:600 15px/1.2 Lexend,sans-serif;color:inherit;text-decoration:none;touch-action:manipulation}#home>#lab{position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px))}
 :fullscreen .fullscreen{display:none!important}#fullscreen{position:fixed;top:12px;right:16px;z-index:5;width:44px;height:44px}#home>#fullscreen{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}.scelta:has(>#fullscreen:not([hidden])) #cambia{right:68px}
+#padlock{position:fixed;top:8px;right:16px;z-index:5}body:has(>#fullscreen:not([hidden]))>#padlock{right:68px}body:has(#home[hidden])>#padlock{display:none}@media (max-width:759px){body:has(>#fullscreen:not([hidden]))>#padlock{top:64px;right:12px}}
+#home>#padlock{position:absolute;top:max(8px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}#home:has(>#fullscreen:not([hidden]))>#padlock{right:calc(max(12px,env(safe-area-inset-right,0px)) + 52px)}
+.scelta:has(>#padlock:not([hidden])) #cambia{right:76px}.scelta:has(>#padlock:not([hidden])):has(>#fullscreen:not([hidden])) #cambia{right:128px}
 /* dove si trova la croce */
 .fuoco{outline:4px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 8px var(--ink)!important}
 .tiles .fuoco,.wear .fuoco{outline-color:var(--ink)!important;outline-offset:-4px;box-shadow:none!important}
@@ -87,10 +90,11 @@ button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-act
 .incorporato .hill .info,.vuoto #pets,.vuoto .ctl{display:none}.vuoto .hill{margin-top:auto;padding-bottom:min(30%,34cqh)}.vuoto .top p{display:block;font-size:19px;font-weight:600}
 .incorporato #pets{grid-template-columns:repeat(var(--n),minmax(0,196px));justify-content:center}
 @container app (orientation:portrait) and (max-width:899px){.incorporato #home{padding-top:66px}.incorporato #pets{grid-template-columns:repeat(var(--m),minmax(0,180px))}}
-@container app (orientation:portrait) and (max-width:680px){#home:has(>#lab){padding-top:66px}}
+@container app (orientation:portrait) and (max-width:680px){#home:has(>#lab),#home:has(>#padlock:not([hidden])){padding-top:66px}}
 .riduci *,.riduci *::before,.riduci *::after{animation:none!important;transition:none!important}
 </style>
 <button class="sq fullscreen" id="fullscreen" hidden aria-label="Schermo intero" title="Schermo intero"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<button class="sq" id="padlock" hidden aria-label="Area genitori"></button>
 <button class="btn" id="bCasa" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>A casa</button>
 <div class="top"><h1 aria-label="Top-Pet"><img src="img/logo.webp" alt="" width="630" height="520"><span class="riga" aria-hidden="true"><span style="color:#ef4f3c;--r:-6deg;--y:4%">T</span><span style="color:#ffc629;--r:3deg;--y:0">o</span><span style="color:#3f8be8;--r:-3deg;--y:-3%">p</span><span style="color:#fff;--r:0deg;--y:0">-</span><span style="color:#36b04a;--r:4deg;--y:2%">P</span><span style="color:#ffc629;--r:-4deg;--y:-2%">e</span><span style="color:#ef4f3c;--r:6deg;--y:3%">t</span></span></h1><p id="sotto">Scegli, coccola e gioca!</p></div>
 <div id="pets"></div>
@@ -208,7 +212,7 @@ body.console #play{inset:0;padding:0;gap:0;border-radius:0;box-shadow:none;backg
 @container app (orientation:landscape) and (max-height:480px){.top h1 img{height:clamp(56px,20cqh,92px)}.hill{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}.ctl{gap:8px 12px}.hill .info{margin-top:6px;font-size:12px}}
 @container app (orientation:landscape) and (max-height:619px) and (max-width:720px){.ctl{gap:8px;padding:0 10px;flex-wrap:nowrap}#name{flex:0 1 190px;min-width:0;height:46px;padding:0 10px;font-size:16px}#dice{flex:none;width:46px;height:46px}#cols{gap:5px}#cols button{width:40px;height:40px}#go{min-width:110px;min-height:46px;padding:4px 14px;font-size:24px}}
 @container app (orientation:landscape) and (min-width:551px) and (max-width:820px) and (min-height:481px) and (max-height:619px){.top h1 img{height:100px}.top p{display:none}}
-@container app (orientation:portrait) and (min-width:340px) and (max-width:480px) and (max-height:560px){#home:has(>#lab){padding-top:10px}#home:has(>#lab) .top{padding:0 8px 0 132px}.riga{font-size:46px}#home:has(>#lab):has(>#fullscreen:not([hidden])) .top{padding-right:60px}#home:has(>#lab):has(>#fullscreen:not([hidden])) .riga{font-size:34px;padding-top:8px}}
+@container app (orientation:portrait) and (min-width:340px) and (max-width:480px) and (max-height:560px){#home:has(>#lab){padding-top:10px}#home:has(>#lab) .top{padding:0 8px 0 132px}.riga{font-size:46px}#home:has(>#lab):has(>#fullscreen:not([hidden])) .top{padding-right:60px}#home:has(>#lab):has(>#fullscreen:not([hidden])) .riga{font-size:34px;padding-top:8px}#home:has(>#lab):has(>#padlock:not([hidden])){padding-top:10px}#home:has(>#lab):has(>#padlock:not([hidden])) .top{padding-right:68px}#home:has(>#lab):has(>#padlock:not([hidden])) .riga{font-size:32px;padding-top:8px}#home:has(>#padlock:not([hidden])):has(>#fullscreen:not([hidden])){padding-top:62px}#home:has(>#padlock:not([hidden])):has(>#fullscreen:not([hidden])) .top{padding:0 8px}#home:has(>#padlock:not([hidden])):has(>#fullscreen:not([hidden])) .riga{font-size:36px;padding-top:0}}
 </style>
 <div class="dock" id="dl"></div>
 <div id="screen">
@@ -222,5 +226,5 @@ body.console #play{inset:0;padding:0;gap:0;border-radius:0;box-shadow:none;backg
 <div id="panel" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 </main>
 </div><div class="lato"><div class="ab"><button class="b" data-k="b" tabindex="-1" aria-label="B: indietro">B</button><button class="a" data-k="a" tabindex="-1" aria-label="A: conferma">A</button></div><div class="griglia" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
-<script src="pet.js"></script><script src="azione.js"></script><script src="giochi.js"></script><script src="game.js"></script><script src="cornice.js"></script>
+<script src="pet.js"></script><script src="azione.js"></script><script src="giochi.js"></script><script src="game.js"></script><script src="cornice.js"></script><script src="parents-area/parents-area.classic.js"></script><script src="parents.js"></script>
 </body></html>

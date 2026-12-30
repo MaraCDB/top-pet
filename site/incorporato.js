@@ -13,6 +13,8 @@ const Incorporato=window.Incorporato={attivo:ATTIVO,pausa:false,
   /* salvataggi raccolti: al massimo uno ogni 400 ms */
   salva(s){ultimo=s;if(!aperto||timer)return;timer=setTimeout(()=>{timer=0;manda('state',{state:copia(ultimo)});},400);},
   chiudi(){if(!aperto)return;clearTimeout(timer);timer=0;aperto=false;gioco.ferma();manda('close',{state:copia(gioco.stato())});},
+  /** Like setTimeout, but the time spent in a pause does not count. */
+  later(f,ms){const since=performance.now();setTimeout(()=>{const left=Incorporato.pausa?ms:ms-(performance.now()-since);if(left>0)Incorporato.later(f,left);else f();},Math.min(ms,100));},
   /* chiamato da game.js quando è pronto a ricevere lo stato */
   pronto(g){gioco=g;let n=0;const catalog=g.catalogo();const ciao=()=>{if(aperto||n++>40)return;manda('ready',{catalog});setTimeout(ciao,500);};ciao();}};
 if(ATTIVO){document.documentElement.classList.add('incorporato');

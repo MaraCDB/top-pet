@@ -6,7 +6,7 @@ function cornice(){if(DENTRO)return;const c=LARGO.matches&&scelta==='console';B.
 for(const b of $('cambia').children)b.onclick=()=>{scelta=b.dataset.c;try{localStorage.setItem('toppet.cornice',scelta);}catch{}cornice();b.blur();};
 LARGO.onchange=cornice;cornice();
 if(!DENTRO){const FUORI=matchMedia('(min-width:760px) and (min-height:560px) and (hover:hover) and (pointer:fine)'),framed=matchMedia('(min-width:560px) and (min-height:560px) and (hover:hover) and (pointer:fine)'),INTERO=matchMedia('(display-mode:fullscreen),(display-mode:standalone)'),buttons=document.querySelectorAll('.fullscreen');
-  const posto=()=>{(framed.matches?B:$('home')).prepend($('fullscreen'));(FUORI.matches?B:$('home')).prepend($('lab'));const off=!document.fullscreenEnabled||!!document.fullscreenElement||INTERO.matches;for(const b of buttons)b.hidden=off||(framed.matches&&b.id!=='fullscreen');};
+  const posto=()=>{(framed.matches?B:$('home')).prepend($('fullscreen'),$('padlock'));(FUORI.matches?B:$('home')).prepend($('lab'));const off=!document.fullscreenEnabled||!!document.fullscreenElement||INTERO.matches;for(const b of buttons)b.hidden=off||(framed.matches&&b.id!=='fullscreen');};
   for(const b of buttons)b.onclick=()=>document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
   FUORI.onchange=framed.onchange=INTERO.onchange=posto;document.addEventListener('fullscreenchange',posto);posto();$('lab').hidden=false;}
 /* dentro un altro gioco: disposizione orizzontale o verticale secondo la forma del riquadro */
@@ -29,9 +29,11 @@ function tasto(k,giu){if(!/^(Arrow(Up|Down|Left|Right)|a|b)$/.test(k))return;con
   if(!giu){if(premuti.delete(k))manda('keyup',t);return;}
   if(k==='b')return indietro();if(gioco()){if(!premuti.has(k)){premuti.add(k);manda('keydown',t);}return;}
   if(k!=='a')return muovi(k);if(qui&&tasti().includes(qui))qui.click();else muovi('ArrowRight');}
-window.Cornice={tasto};
+/** Releases the console keys that are still held. */
+const releaseKeys=()=>{for(const k of premuti)tasto(k,false);};
+window.Cornice={tasto,releaseKeys};
 for(const b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch{}tasto(b.dataset.k,true);};b.onpointerup=b.onpointercancel=()=>tasto(b.dataset.k,false);}
 /* anche le frecce della tastiera spostano la scelta, quando non c'è un gioco d'azione */
-addEventListener('keydown',e=>{if(!e.isTrusted||!/^Arrow/.test(e.key)||window.Azione?.cur||e.target.matches?.('input'))return;e.preventDefault();muovi(e.key);});
+addEventListener('keydown',e=>{if(!e.isTrusted||Incorporato.pausa||!/^Arrow/.test(e.key)||window.Azione?.cur||e.target.matches?.('input'))return;e.preventDefault();muovi(e.key);});
 addEventListener('pointerdown',e=>{if(e.isTrusted&&!e.target.closest?.('[data-k]'))segna(null);},true);
 }
